@@ -133,7 +133,7 @@
             <span class="portal-launcher__num" style="background:#39A900"><i data-lucide="package" class="w-4 h-4"></i></span>
             <span class="min-w-0 flex-1"><span class="block text-xs font-bold text-slate-800">Código del proyecto por sesión</span><span class="block text-[10px] text-slate-500">Descargas .zip desde la Sesión 06</span></span>
           </a>
-          <div class="pt-2 border-t border-slate-100 px-3 pb-1 text-[10px] text-slate-400 font-medium">Atajo: teclas <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd> y <kbd>=</kbd> abren las lecciones en orden.</div>
+          <div class="pt-2 border-t border-slate-100 px-3 pb-1 text-[10px] text-slate-600 font-medium">Atajo: teclas <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd> y <kbd>=</kbd> abren las lecciones en orden.</div>
         </div>
       </details>`;
     const details = $('details', host);

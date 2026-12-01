@@ -78,9 +78,9 @@
               <span>Laboratorio Interactivo 1 · Seleccione el tamaño de su equipo</span>
             </div>
             <div class="flex items-center gap-1.5" role="group" aria-label="Tamaño del equipo">
-              <button type="button" id="btn-team-2" aria-pressed="false" class="px-3.5 py-2 min-h-[44px] sm:min-h-[36px] rounded-xl text-xs font-bold bg-white border border-slate-200 transition-colors cursor-pointer">2 personas</button>
-              <button type="button" id="btn-team-3" aria-pressed="true" class="px-3.5 py-2 min-h-[44px] sm:min-h-[36px] rounded-xl text-xs font-extrabold bg-[#00324D] text-white transition-colors cursor-pointer">3 personas</button>
-              <button type="button" id="btn-team-4" aria-pressed="false" class="px-3.5 py-2 min-h-[44px] sm:min-h-[36px] rounded-xl text-xs font-bold bg-white border border-slate-200 transition-colors cursor-pointer">4 personas</button>
+              <button type="button" id="btn-team-2" aria-pressed="false" class="px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-bold bg-white border border-slate-200 transition-colors cursor-pointer">2 personas</button>
+              <button type="button" id="btn-team-3" aria-pressed="true" class="px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-extrabold bg-[#00324D] text-white transition-colors cursor-pointer">3 personas</button>
+              <button type="button" id="btn-team-4" aria-pressed="false" class="px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-bold bg-white border border-slate-200 transition-colors cursor-pointer">4 personas</button>
             </div>
           </div>
           <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">¿Quién lidera el proyecto? Roles y revisión cruzada</h2>
@@ -361,10 +361,12 @@ dist/
             </article>
             <article class="p-4 bg-white border border-slate-200 rounded-xl space-y-2 min-w-0">
               <h3 class="font-extrabold text-[#00324D] text-sm flex items-center gap-1.5"><i data-lucide="user-check" class="w-4 h-4 text-blue-700"></i> 3. .github/CODEOWNERS</h3>
-              <p class="text-slate-600">Asigna revisores automáticamente según la carpeta modificada:</p>
-              <div class="bg-slate-900 text-sky-200 p-2.5 rounded-lg font-mono text-[10.5px] overflow-x-auto"><pre><code class="language-bash">*           @tech-lead
-/server/    @dev-backend
-/client/    @dev-frontend</code></pre></div>
+              <p class="text-slate-600">Asigna revisores automáticamente según la carpeta modificada. GitHub aplica la <strong>última</strong> regla que coincide: lo general arriba, lo crítico al final.</p>
+              <div class="bg-slate-900 text-sky-200 p-2.5 rounded-lg font-mono text-[10.5px] overflow-x-auto"><pre><code class="language-bash">*                   @tech-lead
+/server/            @dev-backend
+/client/            @dev-frontend
+/server/src/config/ @tech-lead</code></pre></div>
+              <p class="text-slate-600">Para que la aprobación sea obligatoria, active <strong>Require review from Code Owners</strong> en la protección de la rama.</p>
             </article>
           </div>
         </div>
@@ -379,8 +381,8 @@ dist/
               <span>Laboratorio Interactivo 2 · Ciclo completo de una funcionalidad (8 fases)</span>
             </div>
             <div class="flex items-center gap-2">
-              <button type="button" id="git-flow-prev" class="px-3 py-2 min-h-[44px] sm:min-h-[36px] rounded-lg text-xs font-bold bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 disabled:opacity-40 cursor-pointer transition-colors">← Anterior</button>
-              <button type="button" id="git-flow-next" class="px-3.5 py-2 min-h-[44px] sm:min-h-[36px] rounded-lg text-xs font-extrabold bg-[#2D8200] hover:bg-[#1f5e00] text-white shadow-2xs cursor-pointer transition-colors">Siguiente fase →</button>
+              <button type="button" id="git-flow-prev" class="px-3 py-2 min-h-[44px] rounded-lg text-xs font-bold bg-white border border-slate-300 hover:bg-slate-100 text-slate-700 disabled:opacity-40 cursor-pointer transition-colors">← Anterior</button>
+              <button type="button" id="git-flow-next" class="px-3.5 py-2 min-h-[44px] rounded-lg text-xs font-extrabold bg-[#2D8200] hover:bg-[#1f5e00] text-white shadow-2xs cursor-pointer transition-colors">Siguiente fase →</button>
             </div>
           </div>
 
@@ -392,7 +394,8 @@ dist/
                 <h2 id="git-flow-title" class="text-base sm:text-lg font-extrabold text-slate-900">1. Crear repositorio</h2>
                 <span id="git-flow-actor" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#00324D] text-white">Tech Lead</span>
               </div>
-              <p id="git-flow-why" class="text-xs text-slate-600 leading-relaxed" aria-live="polite"></p>
+              <p id="git-flow-why" class="text-xs text-slate-600 leading-relaxed"></p>
+              <p id="git-flow-status" class="sr-only" role="status" aria-atomic="true"></p>
               <div id="git-flow-graph" class="bg-slate-50 border border-slate-200 rounded-xl p-2 overflow-x-auto"></div>
               <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl flex flex-wrap items-center justify-between gap-2 text-xs">
                 <div class="flex items-center gap-2"><i data-lucide="git-pull-request" class="w-4 h-4 text-[#00324D]"></i><strong>Estado en GitHub:</strong></div>
@@ -440,9 +443,14 @@ dist/
               <pre><code class="language-bash">git clone https://github.com/&lt;usuario-lead&gt;/equipo-XX-git-lab.git
 cd equipo-XX-git-lab
 
-# Copiar .gitignore y .github/pull_request_template.md + preparar README
+# Ruta de la carpeta recursos de esta lección (cámbiela por la suya)
+$recursos = "C:\ruta\a\recursos"
+# El .gitignore del curso reemplaza la plantilla Node de GitHub
 New-Item -ItemType Directory -Force .github
+Copy-Item "$recursos\.gitignore" . -Force
+Copy-Item "$recursos\.github\pull_request_template.md" .github\
 Add-Content README.md "`n## Equipo`n"
+git status
 git add .gitignore .github/pull_request_template.md README.md
 git commit -m "chore(repo): agregar gitignore, plantilla pr y seccion equipo"
 git push origin main
@@ -646,8 +654,10 @@ git push</code></pre></div>
               <pre><code class="language-bash">git switch develop
 git pull origin develop
 
-# Eliminar la rama local que ya fue fusionada
-git branch -d feat/perfil-carlos
+# Eliminar la rama local ya fusionada. Va con -D (mayúscula):
+# Squash crea un commit nuevo en develop, así que Git no reconoce
+# los commits de la rama como fusionados y -d la rechazaría.
+git branch -D feat/perfil-carlos
 
 # Limpiar referencias a ramas remotas ya borradas en GitHub
 git fetch --prune</code></pre>
@@ -678,14 +688,15 @@ app.use('/api/content', contentRoutes);
               <div class="space-y-1.5">
                 <span class="font-extrabold text-slate-800 block">Elija cómo resolvería este conflicto:</span>
                 <div class="flex flex-wrap gap-2" role="group" aria-label="Opciones de resolución de conflicto">
-                  <button type="button" id="btn-conflict-ours" aria-pressed="false" class="px-3 py-2 min-h-[44px] sm:min-h-[36px] rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">A. Solo HEAD (mi ruta)</button>
-                  <button type="button" id="btn-conflict-theirs" aria-pressed="false" class="px-3 py-2 min-h-[44px] sm:min-h-[36px] rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">B. Solo origin/develop</button>
-                  <button type="button" id="btn-conflict-both" aria-pressed="false" class="px-3 py-2 min-h-[44px] sm:min-h-[36px] rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">C. Integrar ambas sin marcadores</button>
+                  <button type="button" id="btn-conflict-ours" aria-pressed="false" class="px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">A. Solo HEAD (mi ruta)</button>
+                  <button type="button" id="btn-conflict-theirs" aria-pressed="false" class="px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">B. Solo origin/develop</button>
+                  <button type="button" id="btn-conflict-both" aria-pressed="false" class="px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer">C. Integrar ambas sin marcadores</button>
                 </div>
               </div>
             </div>
             <div class="lg:col-span-6 space-y-3 min-w-0">
-              <div id="git-conflict-feedback" class="p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 space-y-2 text-xs" aria-live="polite">
+              <p id="git-conflict-status" class="sr-only" role="status" aria-atomic="true"></p>
+              <div id="git-conflict-feedback" class="p-3.5 rounded-xl border-2 border-slate-200 bg-slate-50 space-y-2 text-xs">
                 <strong id="git-conflict-badge" class="block text-slate-800">Seleccione una opción (A, B o C) para probar el resultado</strong>
                 <pre class="bg-slate-900 text-emerald-200 p-2.5 rounded-lg font-mono text-[11px] overflow-x-auto"><code id="git-conflict-result">// Aquí verá cómo queda server/src/app.js</code></pre>
                 <p id="git-conflict-explain" class="text-slate-600">Un conflicto no es un error grave: es Git pidiendo criterio humano porque dos personas modificaron exactamente la misma zona del archivo.</p>
@@ -789,7 +800,7 @@ git push origin v1.0.0</code></pre>
               <tbody class="divide-y divide-slate-200 text-slate-700">
                 <tr>
                   <td class="p-3 font-bold text-slate-900">1. <code class="font-mono text-rose-700">rejected (non-fast-forward)</code></td>
-                  <td class="p-3 font-mono text-[11px]">git pull origin &lt;rama&gt; ; # resolver conflicto si hay ; git push</td>
+                  <td class="p-3 font-mono text-[11px]">git pull origin &lt;rama&gt;<br><span class="text-slate-500"># si hay conflicto: resolverlo, git add y git commit</span><br>git push</td>
                 </tr>
                 <tr class="bg-slate-50/70">
                   <td class="p-3 font-bold text-slate-900">2. Hice commits en <code class="font-mono">develop</code> sin crear rama</td>
@@ -821,7 +832,7 @@ git push origin v1.0.0</code></pre>
               <i data-lucide="code-2" class="w-3.5 h-3.5 text-blue-700"></i>
               <span>Plantillas reales listas para copiar a su repositorio</span>
             </div>
-            <button type="button" onclick="window.copyActiveCodeTab()" class="px-3 py-2 min-h-[44px] sm:min-h-[36px] bg-[#2D8200] hover:bg-[#1f5e00] text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 shadow-2xs self-start sm:self-auto cursor-pointer">
+            <button type="button" onclick="window.copyActiveCodeTab()" class="px-3 py-2 min-h-[44px] bg-[#2D8200] hover:bg-[#1f5e00] text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 shadow-2xs self-start sm:self-auto cursor-pointer">
               <i data-lucide="copy" class="w-3.5 h-3.5" id="icon-copy-tab"></i><span id="text-copy-tab">Copiar Archivo Activo</span>
             </button>
           </div>

@@ -84,8 +84,13 @@ Cada equipo realizará esta práctica completa con un repositorio real llamado `
 3. Copie los archivos base (`.gitignore`, `.github/pull_request_template.md`), agregue la sección `## Equipo` al final de `README.md`, haga el commit base en `main` y luego cree `develop` (**antes** de activar la protección de ramas):
    ```powershell
    New-Item -ItemType Directory -Force .github
-   # Copie .gitignore y .github/pull_request_template.md en el repositorio
+   # Cambie la ruta por la de la carpeta recursos de esta lección.
+   $recursos = "C:\ruta\a\recursos"
+   # El .gitignore del curso reemplaza la plantilla Node que creó GitHub.
+   Copy-Item "$recursos\.gitignore" . -Force
+   Copy-Item "$recursos\.github\pull_request_template.md" .github\
    Add-Content README.md "`n## Equipo`n"
+   git status
    git add .gitignore .github/pull_request_template.md README.md
    git commit -m "chore(repo): agregar gitignore, plantilla pr y seccion equipo"
    git push origin main
@@ -167,8 +172,9 @@ Ejemplo: `git switch -c feat/perfil-laura`.
    ```powershell
    git switch develop
    git pull origin develop
-   git branch -d feat/perfil-<su-nombre>
+   git branch -D feat/perfil-<su-nombre>
    ```
+   Se usa `-D` (mayúscula) porque *Squash and merge* crea un commit nuevo en `develop`: Git no reconoce los commits de la rama como fusionados y `-d` la rechazaría con *"not fully merged"*.
 
 ### Paso 8 · Conflicto controlado en `README.md` (y cómo resolverlo)
 

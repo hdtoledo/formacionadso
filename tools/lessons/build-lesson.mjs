@@ -192,8 +192,8 @@ ${snippetEntries}
     const codeTabs = ${tabMeta};
     let activeTabKey = '${cfg.defaultTab}';
 
-    const TAB_ACTIVE = 'px-3 py-2 min-h-[44px] sm:min-h-[36px] bg-slate-900 text-emerald-300 rounded-lg border border-slate-700 cursor-pointer font-bold shrink-0';
-    const TAB_IDLE = 'px-3 py-2 min-h-[44px] sm:min-h-[36px] bg-white text-slate-700 hover:bg-slate-100 rounded-lg border border-slate-200 cursor-pointer transition-colors shrink-0';
+    const TAB_ACTIVE = 'px-3 py-2 min-h-[44px] bg-slate-900 text-emerald-300 rounded-lg border border-slate-700 cursor-pointer font-bold shrink-0';
+    const TAB_IDLE = 'px-3 py-2 min-h-[44px] bg-white text-slate-700 hover:bg-slate-100 rounded-lg border border-slate-200 cursor-pointer transition-colors shrink-0';
 
     function renderCodeTabs() {
       const container = document.getElementById('code-tabs');

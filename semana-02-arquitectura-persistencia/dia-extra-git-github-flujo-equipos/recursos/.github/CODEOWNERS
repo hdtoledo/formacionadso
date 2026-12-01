@@ -1,17 +1,22 @@
 # =============================================================================
 # .github/CODEOWNERS — Revisores automáticos en GitHub
 # Reemplace @usuario-tech-lead y @dev-* por los usuarios reales de GitHub del equipo
+#
+# IMPORTANTE: GitHub aplica la ÚLTIMA regla que coincide con el archivo.
+# Por eso van primero las reglas generales y al final las más específicas.
+# Este archivo solo asigna revisores: para que su aprobación sea obligatoria,
+# active "Require review from Code Owners" en Settings → Branches.
 # =============================================================================
 
-# Por defecto, cualquier PR pide revisión del Tech Lead / Maintainer
+# 1. Por defecto, cualquier PR pide revisión del Tech Lead / Maintainer
 *                        @usuario-tech-lead
 
-# Archivos críticos de configuración y seguridad
-/.gitignore              @usuario-tech-lead
-/server/src/config/      @usuario-tech-lead
-/server/src/middlewares/ @usuario-tech-lead
-
-# Propiedad por módulo (ajuste según su equipo de 2 a 4 integrantes)
+# 2. Propiedad por módulo (ajuste según su equipo de 2 a 4 integrantes)
 /server/                 @usuario-tech-lead @dev-backend
 /client/                 @dev-frontend
 /database/               @dev-datos
+
+# 3. Archivos críticos de configuración y seguridad (al final: ganan sobre /server/)
+/.gitignore              @usuario-tech-lead
+/server/src/config/      @usuario-tech-lead
+/server/src/middlewares/ @usuario-tech-lead

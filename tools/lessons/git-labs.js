@@ -58,8 +58,8 @@
       const active = n === size;
       btn.setAttribute('aria-pressed', String(active));
       btn.className = active
-        ? 'px-3.5 py-2 min-h-[44px] sm:min-h-[36px] rounded-xl text-xs font-extrabold bg-[#00324D] text-white shadow-xs transition-colors cursor-pointer'
-        : 'px-3.5 py-2 min-h-[44px] sm:min-h-[36px] rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer';
+        ? 'px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-extrabold bg-[#00324D] text-white shadow-xs transition-colors cursor-pointer'
+        : 'px-3.5 py-2 min-h-[44px] rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer';
     });
 
     note.textContent = `${data.summary} ${data.cadence}`;
@@ -95,7 +95,7 @@
       num: 1, short: 'Repo base', actor: 'Tech Lead', actorCls: 'bg-[#00324D] text-white',
       title: 'Fase 1 · Subir base, crear develop y proteger ramas',
       why: 'El Tech Lead sube .gitignore, la plantilla de PR y README base a main, publica develop y activa Branch Protection en ambas ramas.',
-      cmd: 'git clone https://github.com/equipo-04/adso-app.git\ncd adso-app\ngit add .gitignore .github/pull_request_template.md README.md\ngit commit -m "chore(repo): agregar gitignore y plantilla pr"\ngit push origin main\ngit switch -c develop ; git push -u origin develop',
+      cmd: 'git clone https://github.com/equipo-04/adso-app.git\ncd adso-app\n$recursos = "C:\\ruta\\a\\recursos"\nNew-Item -ItemType Directory -Force .github\nCopy-Item "$recursos\\.gitignore" . -Force\nCopy-Item "$recursos\\.github\\pull_request_template.md" .github\\\nAdd-Content README.md "`n## Equipo`n"\ngit status\ngit add .gitignore .github/pull_request_template.md README.md\ngit commit -m "chore(repo): agregar gitignore y plantilla pr"\ngit push origin main\ngit switch -c develop ; git push -u origin develop',
       output: 'Branch "develop" set up to track "origin/develop".\nGitHub: Protección activa en main y develop (1 aprobación obligatoria).',
       pr: { state: 'Sin PR abierto', cls: 'bg-slate-200 text-slate-800', detail: 'Repositorio listo con main y develop protegidas.' },
       graph: { feat: 0, branchCreated: false, merged: false, prOpen: false, approved: false, deleted: false }
@@ -103,9 +103,9 @@
     {
       num: 2, short: 'Colaboradores', actor: 'Tech Lead + Equipo', actorCls: 'bg-[#00324D] text-white',
       title: 'Fase 2 · Invitar colaboradores y clonar en local',
-      why: 'En Settings → Collaborators se agregan los 2–4 integrantes. Cada uno acepta la invitación y clona el repo en su equipo.',
-      cmd: '# En GitHub: Settings → Collaborators → Add people\ngit clone https://github.com/equipo-04/adso-app.git\ncd adso-app\ngit branch -a',
-      output: '* main\n  remotes/origin/develop\n  remotes/origin/main',
+      why: 'En Settings → Collaborators se agregan los 2–4 integrantes. Cada uno acepta la invitación y clona el repo en su propio computador (el Tech Lead ya lo tiene clonado).',
+      cmd: '# En GitHub: Settings → Collaborators → Add people\n# En el computador de cada integrante:\ngit clone https://github.com/equipo-04/adso-app.git\ncd adso-app\ngit branch -a',
+      output: '* main\n  remotes/origin/HEAD -> origin/main\n  remotes/origin/develop\n  remotes/origin/main',
       pr: { state: 'Equipo conectado', cls: 'bg-blue-100 text-blue-900', detail: 'Todos tienen acceso de escritura a ramas feat/* (nunca directo a main).' },
       graph: { feat: 0, branchCreated: false, merged: false, prOpen: false, approved: false, deleted: false }
     },
@@ -157,9 +157,9 @@
     {
       num: 8, short: 'Merge & Sync', actor: 'Tech Lead + Equipo', actorCls: 'bg-[#00324D] text-white',
       title: 'Fase 8 · Squash & Merge, borrar rama y sincronizar',
-      why: 'El PR se fusiona en develop en 1 commit limpio, se borra la rama feat/auth-login y todo el equipo actualiza su develop local.',
-      cmd: '# En GitHub: Squash and merge → Delete branch\ngit switch develop\ngit pull origin develop\ngit branch -d feat/auth-login',
-      output: 'Updating a1b2c3d..f9e8d7c (Fast-forward)\nDeleted branch feat/auth-login (was 9c4e2b1).',
+      why: 'El PR se fusiona en develop en 1 commit limpio, se borra la rama feat/auth-login y todo el equipo actualiza su develop local. La rama local se borra con -D: Squash crea un commit nuevo y Git no reconoce c1 y c2 como fusionados.',
+      cmd: '# En GitHub: Squash and merge → Delete branch\ngit switch develop\ngit pull origin develop\ngit branch -D feat/auth-login\ngit fetch --prune',
+      output: 'Updating a1b2c3d..f9e8d7c (Fast-forward)\nDeleted branch feat/auth-login (was 9c4e2b1).\nFrom https://github.com/equipo-04/adso-app\n - [deleted]         (none)     -> origin/feat/auth-login',
       pr: { state: 'PR #12 · Merged', cls: 'bg-purple-100 text-purple-900', detail: 'Integrado en develop · Rama borrada · Equipo sincronizado.' },
       graph: { feat: 2, branchCreated: true, merged: true, prOpen: false, approved: true, deleted: true }
     }
@@ -219,14 +219,14 @@
       const btn = document.createElement('button');
       btn.type = 'button';
       btn.id = 'git-flow-step-' + i;
-      btn.setAttribute('aria-pressed', 'false');
       btn.textContent = `${step.num}. ${step.short}`;
       btn.addEventListener('click', () => renderFlowStep(i));
       bar.appendChild(btn);
     });
   }
 
-  function renderFlowStep(idx) {
+  // userAction=false en la carga inicial: no se anuncia ni se desplaza la barra
+  function renderFlowStep(idx, userAction = true) {
     activeStep = Math.max(0, Math.min(FLOW_STEPS.length - 1, idx));
     const s = FLOW_STEPS[activeStep];
     const title = document.getElementById('git-flow-title');
@@ -246,12 +246,16 @@
       const btn = document.getElementById('git-flow-step-' + i);
       if (!btn) return;
       const done = i < activeStep;
-      btn.setAttribute('aria-pressed', String(i === activeStep));
+      if (i === activeStep) btn.setAttribute('aria-current', 'step');
+      else btn.removeAttribute('aria-current');
       btn.className = i === activeStep
-        ? 'px-2.5 py-2 min-h-[44px] sm:min-h-[34px] rounded-lg text-[11px] font-extrabold bg-[#2D8200] text-white shadow-xs transition-colors cursor-pointer shrink-0'
+        ? 'px-2.5 py-2 min-h-[44px] rounded-lg text-[11px] font-extrabold bg-[#2D8200] text-white shadow-xs transition-colors cursor-pointer shrink-0'
         : done
-          ? 'px-2.5 py-2 min-h-[44px] sm:min-h-[34px] rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 transition-colors cursor-pointer shrink-0'
-          : 'px-2.5 py-2 min-h-[44px] sm:min-h-[34px] rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-colors cursor-pointer shrink-0';
+          ? 'px-2.5 py-2 min-h-[44px] rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-900 border border-emerald-200 hover:bg-emerald-100 transition-colors cursor-pointer shrink-0'
+          : 'px-2.5 py-2 min-h-[44px] rounded-lg text-[11px] font-bold bg-white text-slate-700 border border-slate-200 hover:bg-slate-100 transition-colors cursor-pointer shrink-0';
+      if (i === activeStep && userAction && typeof btn.scrollIntoView === 'function') {
+        btn.scrollIntoView({ block: 'nearest', inline: 'center' });
+      }
     });
 
     title.textContent = s.title;
@@ -264,6 +268,12 @@
     prBadge.className = `px-2.5 py-0.5 rounded-full text-[11px] font-extrabold ${s.pr.cls}`;
     prDetail.textContent = s.pr.detail;
     graphHost.innerHTML = buildFlowSvg(s.graph);
+
+    // Un solo anuncio completo por fase (el SVG es decorativo y va aria-hidden)
+    const status = document.getElementById('git-flow-status');
+    if (status && userAction) {
+      status.textContent = `Fase ${s.num} de ${FLOW_STEPS.length}: ${s.title}. Responsable: ${s.actor}. ${s.why} Estado en GitHub: ${s.pr.state}.`;
+    }
 
     if (prevBtn) prevBtn.disabled = activeStep === 0;
     if (nextBtn) {
@@ -303,7 +313,7 @@
       badge: 'Resolución profesional: ambas rutas conviven limpias',
       cls: 'bg-emerald-50 border-emerald-300 text-emerald-950',
       result: "app.use('/api/auth', authRoutes);\napp.use('/api/content', contentRoutes);",
-      explain: 'Eliminaste los marcadores <<<<<<<, ======= y >>>>>>>, conservaste ambas rutas sin duplicar líneas y ahora ejecutas en PowerShell: git add server/src/app.js ; git commit -m "chore(merge): resolver conflicto en app.js" ; git push.'
+      explain: 'Eliminaste los marcadores <<<<<<<, ======= y >>>>>>>, conservaste ambas rutas sin duplicar líneas. Antes de confirmar, comprueba en PowerShell que no quedan marcadores con git diff --check y git status; luego: git add server/src/app.js ; git commit -m "chore(merge): resolver conflicto en app.js" ; git push.'
     }
   };
 
@@ -320,8 +330,8 @@
       if (!b) return;
       b.setAttribute('aria-pressed', String(k === choice));
       b.className = k === choice
-        ? 'px-3 py-2 min-h-[44px] sm:min-h-[36px] rounded-xl text-xs font-extrabold bg-[#00324D] text-white shadow-xs transition-colors cursor-pointer'
-        : 'px-3 py-2 min-h-[44px] sm:min-h-[36px] rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer';
+        ? 'px-3 py-2 min-h-[44px] rounded-xl text-xs font-extrabold bg-[#00324D] text-white shadow-xs transition-colors cursor-pointer'
+        : 'px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-200 transition-colors cursor-pointer';
     });
 
     box.className = `p-3.5 rounded-xl border-2 space-y-2 text-xs transition-colors ${opt.cls}`;
@@ -331,7 +341,24 @@
     }
     code.textContent = opt.result;
     text.textContent = opt.explain;
+    const status = document.getElementById('git-conflict-status');
+    if (status) status.textContent = `${opt.badge}. ${opt.explain}`;
     refreshIcons();
+  }
+
+  // Regiones con scroll interno sin elementos enfocables: se vuelven alcanzables
+  // con teclado (WCAG 2.1.1, regla axe scrollable-region-focusable)
+  function makeScrollRegionsFocusable() {
+    const FOCUSABLE = 'a[href], button, input, select, textarea, [tabindex]';
+    document.querySelectorAll('.slide-item .overflow-x-auto, .slide-item .overflow-y-auto').forEach((el) => {
+      if (el.hasAttribute('tabindex') || el.querySelector(FOCUSABLE)) return;
+      const section = el.closest('.slide-item');
+      const slideTitle = section && section.dataset.title ? section.dataset.title : 'diapositiva';
+      el.setAttribute('tabindex', '0');
+      el.setAttribute('role', 'region');
+      el.setAttribute('aria-label', `Contenido desplazable · ${slideTitle}`);
+      el.classList.add('focus-visible:outline-none', 'focus-visible:ring-2', 'focus-visible:ring-[#2D8200]', 'focus-visible:ring-offset-2');
+    });
   }
 
   function initGitLabs() {
@@ -350,13 +377,14 @@
         renderFlowStep(activeStep === FLOW_STEPS.length - 1 ? 0 : activeStep + 1);
       });
     }
-    renderFlowStep(0);
+    renderFlowStep(0, false);
 
     ['ours', 'theirs', 'both'].forEach((k) => {
       const btn = document.getElementById('btn-conflict-' + k);
       if (btn) btn.addEventListener('click', () => resolveConflict(k));
     });
 
+    makeScrollRegionsFocusable();
     refreshIcons();
   }
 
