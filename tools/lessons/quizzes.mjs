@@ -122,6 +122,17 @@ export const QUIZZES = {
       options: ['Porque es demasiado largo', 'Para evitar un XSS cuando React lo use en el href del botón', 'Porque MongoDB no guarda dos puntos', 'Por el límite de 100 kb'],
       answer: 1, why: 'Validar en el servidor también protege al frontend: solo se aceptan https:// o rutas internas.' }
   ],
+  s11: [
+    { q: 'Un correo ya registrado llama a <code>POST /api/auth/register</code>. ¿Qué responde la API y por qué?',
+      options: ['409 "el correo ya existe", para avisar al usuario', 'La misma 202 que con un correo nuevo, y tardando lo mismo: así nadie averigua qué correos tienen cuenta', '201 con los datos de la cuenta existente', '500 porque la restricción UNIQUE falla'],
+      answer: 1, why: 'Un 409 o una respuesta más rápida permitirían enumerar cuentas. Por eso el hash se calcula siempre, hay un tiempo mínimo de respuesta y el aviso al dueño llegará por correo (Sesión 12).' },
+    { q: '¿Por qué SHA-256 sirve para guardar el token de verificación pero no para guardar contraseñas?',
+      options: ['Porque SHA-256 es un cifrado reversible', 'El token tiene 256 bits aleatorios y no se puede adivinar; una contraseña humana sí se adivina, y un hash rápido permite probar miles de millones por segundo', 'Porque bcrypt no admite textos largos', 'No hay diferencia: ambos usan SHA-256'],
+      answer: 1, why: 'Con alta entropía un hash rápido basta. Con baja entropía hace falta un hash lento y con sal: bcrypt con coste 12.' },
+    { q: 'Una contraseña tiene 37 caracteres, pero 36 son <code>ñ</code>. ¿Qué hace el servidor y por qué?',
+      options: ['La acepta: tiene menos de 72 caracteres', 'La corta en el byte 72 sin avisar', 'La rechaza con 400: ocupa 73 bytes en UTF-8 y bcrypt ignoraría en silencio lo que pase de 72', 'La guarda en texto plano'],
+      answer: 2, why: 'bcrypt solo usa los primeros 72 bytes. Se mide con Buffer.byteLength y se rechaza, para no dejar al usuario con una contraseña distinta a la que cree tener.' }
+  ],
   extra2: [
     { q: 'En un equipo de 3 personas con <code>main</code> y <code>develop</code> protegidas, terminaste tu tarea en <code>feat/auth-login</code>. ¿Hacia qué rama abres el Pull Request?',
       options: ['Directo hacia <code>main</code> para ahorrar pasos', 'Hacia <code>develop</code> (<code>base: develop ← compare: feat/auth-login</code>) y asignas a un compañero como revisor', 'Haces <code>git push --force origin develop</code>', 'Envías la carpeta comprimida al Tech Lead para que él la suba'],

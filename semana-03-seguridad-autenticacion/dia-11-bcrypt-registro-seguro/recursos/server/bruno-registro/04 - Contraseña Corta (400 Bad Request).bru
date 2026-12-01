@@ -1,0 +1,36 @@
+meta {
+  name: 04 - Contraseña Corta (400 Bad Request)
+  type: http
+  seq: 4
+}
+
+post {
+  url: {{baseUrl}}/api/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "corta.s11@example.com",
+    "password": "abc1"
+  }
+}
+
+tests {
+  test("Contraseña Corta (400 Bad Request)", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.code).to.equal("VALIDATION_ERROR");
+    expect(res.body.fieldErrors.password).to.contain("al menos 8");
+  });
+}
+
+docs {
+  Envía: la contraseña "abc1" (4 caracteres).
+  Debe responder: 400 con fieldErrors.password = "Debe tener al menos 8 caracteres.".
+  Demuestra: el mínimo de longitud de passwordProblem.
+}

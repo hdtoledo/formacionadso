@@ -59,6 +59,9 @@
     { id: 's10', week: 2, num: '10', title: 'Mongoose & CRUD del Catálogo', slides: 30, icon: 'shapes',
       href: 'semana-02-arquitectura-persistencia/dia-10-mongoose-crud-contenidos/index.html',
       resource: { label: 'Guía S10', href: 'semana-02-arquitectura-persistencia/dia-10-mongoose-crud-contenidos/recursos/INSTRUCCIONES.md' } },
+    { id: 's11', week: 3, num: '11', title: 'bcrypt & Registro Seguro', slides: 34, icon: 'lock-keyhole',
+      href: 'semana-03-seguridad-autenticacion/dia-11-bcrypt-registro-seguro/index.html',
+      resource: { label: 'Guía S11', href: 'semana-03-seguridad-autenticacion/dia-11-bcrypt-registro-seguro/recursos/INSTRUCCIONES.md' } },
     { id: 'extra2', week: 2, num: 'EX2', title: 'Git & GitHub en Equipos Reales', slides: 25, icon: 'git-branch', extra: true,
       href: 'semana-02-arquitectura-persistencia/dia-extra-git-github-flujo-equipos/index.html',
       resource: { label: 'Guía Git', href: 'semana-02-arquitectura-persistencia/dia-extra-git-github-flujo-equipos/recursos/INSTRUCCIONES.md' } }
@@ -133,7 +136,7 @@
             <span class="portal-launcher__num" style="background:#39A900"><i data-lucide="package" class="w-4 h-4"></i></span>
             <span class="min-w-0 flex-1"><span class="block text-xs font-bold text-slate-800">Código del proyecto por sesión</span><span class="block text-[10px] text-slate-500">Descargas .zip desde la Sesión 06</span></span>
           </a>
-          <div class="pt-2 border-t border-slate-100 px-3 pb-1 text-[10px] text-slate-600 font-medium">Atajo: teclas <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd> y <kbd>=</kbd> abren las lecciones en orden.</div>
+          <div class="pt-2 border-t border-slate-100 px-3 pb-1 text-[10px] text-slate-600 font-medium">Atajo: teclas <kbd>1</kbd>–<kbd>9</kbd>, <kbd>0</kbd>, <kbd>-</kbd> y <kbd>=</kbd> abren las primeras 12 lecciones del listado, en orden.</div>
         </div>
       </details>`;
     const details = $('details', host);

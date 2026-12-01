@@ -24,13 +24,13 @@ Cada lección solo contiene sus diapositivas y metadatos. El chasis (cintillo, h
 
 | Archivo | Uso |
 |---|---|
-| `lessons/build-lesson.mjs <s09\|s10\|extra2>` | Genera `index.html` de una sesión desde su plantilla, insertando código real de `recursos/` y su autoevaluación. |
+| `lessons/build-lesson.mjs <s09\|s10\|s11\|extra2>` | Genera `index.html` de una sesión desde su plantilla, insertando código real de `recursos/` y su autoevaluación. |
 | `lessons/shell.mjs` | Estructura común (`<head>` de referencia + `<body>` con metadatos) usada por `build-lesson.mjs`. |
 | `lessons/quizzes.mjs` | **Fuente única** de las autoevaluaciones (3 preguntas por lección) y el inyector idempotente. |
 | `lessons/add-quizzes.mjs` | Inserta o actualiza la autoevaluación en las lecciones escritas a mano (S01–S08 y Extra). |
-| `lessons/bruno-cases.mjs` | **Fuente única** de las colecciones Bruno (S09 y S10): método, URL, body, aserciones y la explicación "Envía / Debe responder" de cada caso. |
-| `lessons/gen-bruno.mjs <s09\|s10>` | Escribe la colección Bruno de la sesión en su carpeta de `recursos/` desde `bruno-cases.mjs`. |
-| `check-coverage.mjs <s09\|s10>` | Verifica que todo el código de la sesión se proyecte en las diapositivas: archivos nuevos completos y, en los modificados, las líneas nuevas respecto de la sesión anterior. |
+| `lessons/bruno-cases.mjs` | **Fuente única** de las colecciones Bruno (S09, S10 y S11): método, URL, body, aserciones y la explicación "Envía / Debe responder" de cada caso. |
+| `lessons/gen-bruno.mjs <s09\|s10\|s11>` | Escribe la colección Bruno de la sesión en su carpeta de `recursos/` desde `bruno-cases.mjs`. |
+| `check-coverage.mjs <s09\|s10\|s11>` | Verifica que todo el código de la sesión se proyecte en las diapositivas: archivos nuevos completos y, en los modificados, las líneas nuevas respecto de la sesión anterior. |
 | `build-downloads.mjs` | Genera por sesión (S06 en adelante) `codigo-sesion-XX.zip` (solo lo que agrega o modifica) y `proyecto-hasta-sesion-XX.zip` (`mi-proyecto-adso/` acumulado), más `assets/js/downloads-data.js` para la sección "Código del proyecto por sesión" del portal. ZIP reproducible (fecha fija) y sin dependencias. |
 | `check-catalog.mjs` | Verifica que el catálogo del portal coincida con las lecciones: rutas, número de diapositivas, `data-lesson` y `data-title`. |
 | `check-scripts.mjs` | Verifica la sintaxis de los `<script>` inline de uno o varios HTML. |

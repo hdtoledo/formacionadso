@@ -148,7 +148,7 @@ formacionadso/
 
 En celular o tableta se navega deslizando horizontalmente. Cada diapositiva tiene enlace propio (`#slide-N`) y el portal recuerda el avance de cada lección en el navegador (botón **Continuar**).
 
-**En el portal:** `1`–`9`, `0` y `-` abren las lecciones en orden; `/` o `Ctrl + K` enfocan el buscador.
+**En el portal:** `1`–`9`, `0`, `-` y `=` abren las primeras 12 lecciones del listado; `/` o `Ctrl + K` enfocan el buscador.
 
 ---
 

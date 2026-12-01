@@ -1,0 +1,42 @@
+meta {
+  name: 01 - Registro Válido (202 Accepted)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "Laura.S11@Example.com",
+    "password": "Clave2026segura"
+  }
+}
+
+script:post-response {
+  if (res.status === 202) bru.setVar("registerMessage", res.body.message);
+}
+
+tests {
+  test("Registro Válido (202 Accepted)", function () {
+    expect(res.status).to.equal(202);
+    expect(res.body.success).to.equal(true);
+    expect(res.body).to.not.have.property("data");
+    expect(res.body.message).to.contain("Si el correo puede registrarse");
+  });
+}
+
+docs {
+  Envía: un correo con mayúsculas y una contraseña válida (letras y números, 15 caracteres).
+  Debe responder: 202 Accepted con success y un mensaje genérico; sin id, sin token y sin datos del usuario.
+  En psql: laura.s11@example.com en minúsculas, is_verified = false, password_hash $2b$12$… y 1 fila en verification_tokens.
+  El script post-response guarda el mensaje en {{registerMessage}} para compararlo en la petición 02.
+}

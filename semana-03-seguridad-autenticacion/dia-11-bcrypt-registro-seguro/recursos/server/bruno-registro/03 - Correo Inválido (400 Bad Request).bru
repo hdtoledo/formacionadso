@@ -1,0 +1,36 @@
+meta {
+  name: 03 - Correo Inválido (400 Bad Request)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "laura-sin-arroba",
+    "password": "Clave2026segura"
+  }
+}
+
+tests {
+  test("Correo Inválido (400 Bad Request)", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.code).to.equal("VALIDATION_ERROR");
+    expect(res.body.fieldErrors).to.have.property("email");
+  });
+}
+
+docs {
+  Envía: un correo sin @.
+  Debe responder: 400 VALIDATION_ERROR con fieldErrors.email.
+  Demuestra: se valida ANTES de bcrypt; una petición inválida no gasta CPU ni toca la base de datos.
+}

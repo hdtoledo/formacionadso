@@ -170,5 +170,51 @@ window.ADSO_DOWNLOADS = [
       "bytes": 73275,
       "files": 58
     }
+  },
+  {
+    "id": "s11",
+    "num": "11",
+    "week": 3,
+    "title": "Hash de contraseñas con bcrypt y registro seguro",
+    "summary": "POST /api/auth/register con bcrypt (coste 12), token de verificación guardado como SHA-256, transacción con ON CONFLICT, respuesta 202 anti-enumeración, rate limiting y colección Bruno de 8 casos.",
+    "icon": "key-round",
+    "lesson": "semana-03-seguridad-autenticacion/dia-11-bcrypt-registro-seguro/index.html",
+    "added": [
+      "server/bruno-registro/01 - Registro Válido (202 Accepted).bru",
+      "server/bruno-registro/02 - Mismo Correo Otra Vez (202 Accepted).bru",
+      "server/bruno-registro/03 - Correo Inválido (400 Bad Request).bru",
+      "server/bruno-registro/04 - Contraseña Corta (400 Bad Request).bru",
+      "server/bruno-registro/05 - Contraseña Sin Números (400 Bad Request).bru",
+      "server/bruno-registro/06 - Contraseña de Más de 72 Bytes (400 Bad Request).bru",
+      "server/bruno-registro/07 - Intento de Registrarse como Admin (202 Accepted).bru",
+      "server/bruno-registro/08 - Inyección de Operador en Contraseña (400 Bad Request).bru",
+      "server/bruno-registro/bruno.json",
+      "server/bruno-registro/environments/Local.bru",
+      "server/src/controllers/authController.js",
+      "server/src/middlewares/rateLimiter.js",
+      "server/src/routes/authRoutes.js",
+      "server/src/services/authService.js",
+      "server/src/utils/password.js",
+      "server/src/utils/tokens.js",
+      "database/seeds/99_reset_pruebas_sesion_11.sql"
+    ],
+    "changed": [
+      "server/.env.example",
+      "server/package.json",
+      "server/src/app.js",
+      "server/src/config/environment.js",
+      "server/src/repositories/UserRepository.js",
+      "server/src/utils/validators.js"
+    ],
+    "session": {
+      "href": "semana-03-seguridad-autenticacion/dia-11-bcrypt-registro-seguro/codigo-sesion-11.zip",
+      "bytes": 28068,
+      "files": 24
+    },
+    "project": {
+      "href": "semana-03-seguridad-autenticacion/dia-11-bcrypt-registro-seguro/proyecto-hasta-sesion-11.zip",
+      "bytes": 94244,
+      "files": 76
+    }
   }
 ];

@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "ADSO Backend - Sesión 11 Registro Seguro",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

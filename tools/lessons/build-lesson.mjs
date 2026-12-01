@@ -60,6 +60,34 @@ const LESSONS = {
       ['app', 'app.js', 'src/app.js', 'javascript']
     ]
   },
+  s11: {
+    // ROOT apunta a la Semana 2: la Sesión 11 vive en la Semana 3, por eso la ruta va literal
+    dir: 'semana-03-seguridad-autenticacion/dia-11-bcrypt-registro-seguro',
+    template: 's11-slides.template.html',
+    meta: {
+      lesson: 's11', week: 3, session: '11',
+      title: 'Hash de Contraseñas con bcrypt & Registro Seguro', short: 'bcrypt & Registro',
+      pageTitle: 'Sesión 11 | Hash de Contraseñas con bcrypt & Registro Seguro | SENA ADSO',
+      description: 'Sesión 11: hash de contraseñas con bcrypt (sal, coste y límite de 72 bytes), token de verificación con SHA-256, registro transaccional en PostgreSQL, respuesta anti-enumeración y rate limiting en Express. SENA CADPH Garzón.',
+      extraHead: PRISM_SQL
+    },
+    defaultTab: 'pass',
+    tabs: [
+      ['pass', 'password.js', 'src/utils/password.js', 'javascript'],
+      ['tokens', 'tokens.js', 'src/utils/tokens.js', 'javascript'],
+      ['valid', 'validators.js', 'src/utils/validators.js', 'javascript'],
+      ['repo', 'UserRepository.js', 'src/repositories/UserRepository.js', 'javascript'],
+      ['svc', 'authService.js', 'src/services/authService.js', 'javascript'],
+      ['ctrl', 'authController.js', 'src/controllers/authController.js', 'javascript'],
+      ['limit', 'rateLimiter.js', 'src/middlewares/rateLimiter.js', 'javascript'],
+      ['routes', 'authRoutes.js', 'src/routes/authRoutes.js', 'javascript'],
+      ['env', 'environment.js', 'src/config/environment.js', 'javascript'],
+      ['app', 'app.js', 'src/app.js', 'javascript'],
+      ['pkg', 'package.json', 'package.json', 'javascript'],
+      ['envex', '.env.example', '.env.example', 'bash'],
+      ['reset', '99_reset_pruebas_sesion_11.sql', 'database/seeds/99_reset_pruebas_sesion_11.sql', 'sql']
+    ]
+  },
   extra2: {
     dir: `${ROOT}/dia-extra-git-github-flujo-equipos`,
     template: 'git-slides.template.html',

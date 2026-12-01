@@ -8,6 +8,7 @@ import path from 'node:path';
 import zlib from 'node:zlib';
 
 const W2 = 'semana-02-arquitectura-persistencia';
+const W3_S11 = 'semana-03-seguridad-autenticacion/dia-11-bcrypt-registro-seguro';
 const S06_SQL = 'referencia-docente/semana-02/dia-06-postgresql-usuarios.sql';
 
 // ----------------------------------------------------------------------------- ZIP mínimo
@@ -169,6 +170,25 @@ const SESSIONS = [
       'cd server ; npm run dev',
       'Abra http://localhost:3000/api/content/published',
       'Bruno → Open Collection → server/bruno-catalogo → Run Collection'
+    ]
+  },
+  {
+    id: 's11', num: '11', week: 3, dir: W3_S11,
+    title: 'Hash de contraseñas con bcrypt y registro seguro',
+    summary: 'POST /api/auth/register con bcrypt (coste 12), token de verificación guardado como SHA-256, transacción con ON CONFLICT, respuesta 202 anti-enumeración, rate limiting y colección Bruno de 8 casos.',
+    icon: 'key-round',
+    files: () => [
+      ...fromDir(`${W3_S11}/recursos/server`, 'server'),
+      ['database/seeds/99_reset_pruebas_sesion_11.sql', () => read(`${W3_S11}/recursos/database/seeds/99_reset_pruebas_sesion_11.sql`)],
+      ['docs/sesion-11-INSTRUCCIONES.md', () => read(`${W3_S11}/recursos/INSTRUCCIONES.md`)]
+    ],
+    steps: [
+      'cd server',
+      'npm install   # incluye bcryptjs y express-rate-limit',
+      'Add-Content .env "ENABLE_DEV_ROUTES=true"   # solo en su computador; compruebe NODE_ENV=development',
+      'npm run dev',
+      'Bruno → Open Collection → server/bruno-registro → Run Collection',
+      'Para repetir: psql -U postgres -d adso_auth_db -f ../database/seeds/99_reset_pruebas_sesion_11.sql ; reinicie el servidor'
     ]
   }
 ];

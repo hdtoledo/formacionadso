@@ -6,7 +6,8 @@ import { COLLECTIONS, bruName, toBru } from './bruno-cases.mjs';
 
 const DIRS = {
   s09: 'semana-02-arquitectura-persistencia/dia-09-repositorio-usuarios-sqli/recursos',
-  s10: 'semana-02-arquitectura-persistencia/dia-10-mongoose-crud-contenidos/recursos'
+  s10: 'semana-02-arquitectura-persistencia/dia-10-mongoose-crud-contenidos/recursos',
+  s11: 'semana-03-seguridad-autenticacion/dia-11-bcrypt-registro-seguro/recursos'
 };
 
 const lesson = process.argv[2];

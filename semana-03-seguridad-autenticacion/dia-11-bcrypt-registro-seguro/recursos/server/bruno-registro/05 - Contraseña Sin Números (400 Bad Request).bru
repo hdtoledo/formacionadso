@@ -1,0 +1,35 @@
+meta {
+  name: 05 - Contraseña Sin Números (400 Bad Request)
+  type: http
+  seq: 5
+}
+
+post {
+  url: {{baseUrl}}/api/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "letras.s11@example.com",
+    "password": "solamenteletras"
+  }
+}
+
+tests {
+  test("Contraseña Sin Números (400 Bad Request)", function () {
+    expect(res.status).to.equal(400);
+    expect(res.body.fieldErrors.password).to.equal("Debe combinar letras y números.");
+  });
+}
+
+docs {
+  Envía: "solamenteletras" (15 letras, ningún número).
+  Debe responder: 400 con fieldErrors.password = "Debe combinar letras y números.".
+  Demuestra: la regla de composición mínima de passwordProblem.
+}

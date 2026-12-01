@@ -313,7 +313,7 @@
         <div class="flex items-center gap-2 text-xs shrink-0">
           <span class="inline-flex items-center gap-1.5 text-emerald-800 bg-emerald-50 px-2.5 py-1 rounded-full border border-emerald-200 font-bold text-[11px]">
             <span class="w-2 h-2 rounded-full bg-[#39A900] animate-pulse motion-reduce:animate-none" aria-hidden="true"></span>
-            <span id="lessons-ready-count">12 lecciones listas (10 sesiones + 2 extras)</span>
+            <span id="lessons-ready-count">13 lecciones listas (11 sesiones + 2 extras)</span>
           </span>
         </div>
       </div>
@@ -1220,35 +1220,80 @@
             <i data-lucide="lock" class="w-4 h-4 text-amber-700"></i>
             <span>Semana 3: Seguridad, Autenticación JWT, Cookies httpOnly y Envío de Correo con Resend</span>
           </div>
-          <span class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[10px] font-mono font-bold">5 Sesiones Planificadas</span>
+          <span class="px-2 py-0.5 rounded-full bg-amber-200 text-amber-900 text-[10px] font-mono font-bold">S11 disponible · 4 planificadas</span>
         </div>
 
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <!-- Sesión 11 -->
-          <div class="sesion-card bg-white border border-slate-200 hover:border-slate-300 rounded-2xl p-5 sm:p-6 shadow-2xs space-y-3 flex flex-col justify-between transition hover:shadow-xs">
-            <div class="space-y-2.5">
-              <div class="flex flex-wrap items-center justify-between gap-2">
-                <div class="flex items-center gap-1.5 flex-wrap">
-                  <span class="px-2.5 py-0.5 rounded-full bg-slate-100 text-slate-700 font-mono text-[11px] font-extrabold border border-slate-200">SESIÓN 11 · DÍA 11</span>
-                  <span class="px-2 py-0.5 rounded-full bg-[#00324D] text-white font-mono text-[10px] font-bold">SEGURIDAD BACKEND</span>
+          <!-- Tarjeta: Sesión 11 (disponible) -->
+          <div class="sesion-card md:col-span-2 bg-white border-2 border-[#39A900] rounded-2xl p-6 sm:p-7 shadow-xs hover:shadow-md transition-colors">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div class="space-y-3 flex-1">
+
+                <div class="flex flex-wrap items-center gap-2">
+                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-50 text-emerald-900 font-mono text-xs font-extrabold border border-emerald-200">
+                    SESIÓN 11 · DÍA 11
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-[#00324D] text-white font-mono text-xs font-bold">
+                    SEGURIDAD BACKEND (BCRYPT)
+                  </span>
+                  <span class="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-xs font-extrabold flex items-center gap-1">
+                    <i data-lucide="check" class="w-3.5 h-3.5" aria-hidden="true"></i> Disponible para Proyección
+                  </span>
+                  <span class="px-2 py-0.5 rounded-full bg-purple-50 text-purple-900 text-[10px] font-mono font-bold">
+                    <i data-lucide="sparkles" class="w-3 h-3 inline-block align-[-2px] mr-1" aria-hidden="true"></i>Inicio Semana 3
+                  </span>
                 </div>
-                <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-500 font-bold text-[10px] flex items-center gap-1">Planificada</span>
+
+                <h3 class="text-xl sm:text-2xl font-extrabold text-slate-900 tracking-tight">
+                  Hash de Contraseñas con bcrypt &amp; Registro Seguro
+                </h3>
+
+                <p class="text-xs sm:text-sm text-slate-600 leading-relaxed font-normal">
+                  <code class="font-mono font-bold text-[#00324D]">POST /api/auth/register</code> con hash <strong>bcrypt</strong> (sal y coste 12, límite de 72 bytes), token de verificación guardado como <strong>SHA-256</strong>, transacción con <code class="font-mono">ON CONFLICT DO NOTHING</code>, respuesta 202 que no revela qué correos existen (ni por mensaje ni por tiempo) y <em>rate limiting</em>.
+                </p>
+
+                <!-- Desglose de los 3 bloques de la sesión -->
+                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 pt-2 text-xs">
+                  <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                    <span class="font-extrabold text-[#39A900] block mb-1">Bloque 1: Conceptos</span>
+                    <span class="text-slate-600 text-[11px] leading-snug block">Hash vs cifrado, sal y coste, 72 bytes, SHA-256 para tokens y enumeración de usuarios.</span>
+                  </div>
+                  <div class="p-3 bg-slate-50 rounded-xl border border-slate-200">
+                    <span class="font-extrabold text-[#00324D] block mb-1">Bloque 2: Montaje Guiado</span>
+                    <span class="text-slate-600 text-[11px] leading-snug block">Capas, repositorio transaccional y colección Bruno de 8 casos en 6 commits.</span>
+                  </div>
+                  <div class="p-3 rounded-xl border border-purple-200 bg-purple-50/40">
+                    <span class="font-extrabold text-purple-700 block mb-1">Bloque 3: Sustentación</span>
+                    <span class="text-slate-600 text-[11px] leading-snug block">Respuesta idéntica para correo repetido y cambio del coste de bcrypt en vivo.</span>
+                  </div>
+                </div>
+
               </div>
-              <h4 class="text-base font-extrabold text-slate-900 leading-snug">Criptografía de Contraseñas con bcryptjs & Pre-registro de Usuarios</h4>
-              <p class="text-xs text-slate-600 leading-relaxed">
-                Salt rounds, funciones hash unidireccionales, por qué jamás almacenar texto plano. Inserción en PostgreSQL con estado pendiente (<code class="font-mono">is_verified = false</code>) y generación de tokens de activación criptográficos temporales con <code class="font-mono">crypto.randomBytes</code>.
-              </p>
-              <div class="flex flex-wrap gap-1.5 pt-1">
-                <span class="px-2 py-0.5 rounded-md bg-amber-50 text-amber-800 text-[10px] font-mono font-bold border border-amber-200">bcryptjs</span>
-                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-mono font-bold border border-slate-200">saltRounds</span>
-                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-mono font-bold border border-slate-200">crypto.randomBytes</span>
-                <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-700 text-[10px] font-mono font-bold border border-slate-200">is_verified: false</span>
+
+              <!-- Botones de Acción de la Sesión -->
+              <div class="flex flex-col gap-2.5 shrink-0 lg:w-56">
+                <a href="semana-03-seguridad-autenticacion/dia-11-bcrypt-registro-seguro/index.html" class="w-full px-5 py-3 min-h-[44px] bg-[#39A900] hover:bg-[#2D8200] text-white font-extrabold text-xs sm:text-sm rounded-xl transition-colors shadow-sm flex items-center justify-center gap-2 text-center group">
+                  <i data-lucide="projector" class="w-4 h-4 group-hover:scale-110 transition-transform motion-reduce:transform-none" aria-hidden="true"></i>
+                  <span>Proyectar Sesión 11</span>
+                </a>
+
+                <a href="semana-03-seguridad-autenticacion/dia-11-bcrypt-registro-seguro/recursos/INSTRUCCIONES.md" class="w-full px-4 py-2 min-h-[44px] bg-white border border-slate-300 hover:bg-slate-50 text-slate-700 font-bold text-xs rounded-xl transition-colors flex items-center justify-center gap-1.5 text-center" target="_blank" rel="noopener noreferrer" title="Ver guía detallada de montaje para aprendices">
+                  <i data-lucide="file-text" class="w-3.5 h-3.5 text-blue-600" aria-hidden="true"></i>
+                  <span>Guía de Montaje (.md)</span>
+                </a>
+
+                <div class="p-2.5 bg-slate-50 border border-slate-200 rounded-xl text-center">
+                  <span class="text-[10px] font-bold text-slate-500 uppercase tracking-wider block">Registro Seguro</span>
+                  <span class="text-xs font-extrabold text-slate-800 flex items-center justify-center gap-1 mt-0.5">
+                    <i data-lucide="key-round" class="w-3.5 h-3.5 text-[#39A900]" aria-hidden="true"></i> bcrypt · 202 · 429
+                  </span>
+                </div>
+
+                <div class="p-2 bg-slate-50 border border-slate-200 rounded-xl text-center text-[10px] text-slate-600 font-medium">
+                  <span>Prepara: <code class="font-mono font-bold text-purple-700">Sesión 12 Resend</code></span>
+                </div>
               </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2 text-[11px] border-t border-slate-100 text-slate-600">
-              <div class="p-2 bg-slate-50 rounded-lg"><span class="font-bold text-[#39A900] block text-[10px]">B1: Teoría</span>Hashing vs Encriptación</div>
-              <div class="p-2 bg-slate-50 rounded-lg"><span class="font-bold text-[#00324D] block text-[10px]">B2: Taller</span>Pre-registro en PostgreSQL</div>
-              <div class="p-2 bg-slate-50 rounded-lg"><span class="font-bold text-purple-700 block text-[10px]">B3: Sustentación</span>Verificación de salt</div>
+
             </div>
           </div>
 

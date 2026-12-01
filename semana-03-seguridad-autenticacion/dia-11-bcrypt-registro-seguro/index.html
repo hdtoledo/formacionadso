@@ -1,0 +1,2294 @@
+<!DOCTYPE html>
+<html lang="es" class="h-full bg-slate-50 text-slate-900 antialiased">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#00324D">
+  <title>Sesión 11 | Hash de Contraseñas con bcrypt &amp; Registro Seguro | SENA ADSO</title>
+  <meta name="description" content="Sesión 11: hash de contraseñas con bcrypt (sal, coste y límite de 72 bytes), token de verificación con SHA-256, registro transaccional en PostgreSQL, respuesta anti-enumeración y rate limiting en Express. SENA CADPH Garzón.">
+  <link rel="icon" type="image/png" href="../../assets/logo_green.png">
+  
+  <!-- Tailwind CSS CDN con configuración de identidad institucional SENA -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      darkMode: 'class',
+      theme: {
+        extend: {
+          colors: {
+            sena: {
+              green: '#39A900',
+              'green-hover': '#2D8200',
+              navy: '#00324D',
+              'navy-dark': '#00263A',
+              'navy-light': '#004164'
+            }
+          },
+          fontFamily: {
+            sans: ['Plus Jakarta Sans', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    }
+  </script>
+
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@0.469.0/dist/umd/lucide.min.js"></script>
+
+  <!-- PrismJS para sintaxis JavaScript, JSON y Bash -->
+  <link href="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/themes/prism-tomorrow.min.css" rel="stylesheet" />
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/prism.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-json.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-javascript.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-bash.min.js"></script>
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet">
+
+  <!-- Estilos de presentación -->
+  <link rel="stylesheet" href="../../assets/css/presenter.css">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/prism/1.29.0/components/prism-sql.min.js"></script>
+</head>
+<body data-lesson="s11" data-week="3" data-session="11" data-title="Hash de Contraseñas con bcrypt &amp; Registro Seguro" data-short="bcrypt &amp; Registro">
+  <main id="lesson-main" class="ls-main">
+    <div id="slides-viewport" class="relative w-full flex-1 flex flex-col justify-center">
+
+      <!-- SLIDE: PORTADA -->
+      <section class="slide-item flex flex-col justify-center py-6" data-block-label="PORTADA DE LECCIÓN" data-title="Portada Institucional">
+        <div class="max-w-5xl mx-auto w-full space-y-6">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-50 border border-emerald-200 rounded-full text-xs font-bold text-emerald-900">
+            <i data-lucide="leaf" class="w-3.5 h-3.5 text-emerald-700"></i>
+            <span>Semana 3 · Seguridad & Autenticación · Sesión 11</span>
+          </div>
+          <div class="space-y-3">
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              Hash de Contraseñas con bcrypt: <br class="hidden sm:inline">
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#00324D] via-emerald-700 to-[#39A900]">un registro que no revela nada</span>
+            </h1>
+            <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-4xl">
+              Construimos <code class="font-mono font-bold text-[#00324D]">POST /api/auth/register</code>: la contraseña se guarda como hash <strong>bcrypt</strong> con sal y coste 12, el token de verificación se guarda solo como <strong>SHA-256</strong>, el usuario y su token se escriben en una <strong>transacción</strong> y la respuesta es siempre la misma, exista o no el correo.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            <div class="p-3 bg-white rounded-xl border border-slate-200 shadow-2xs space-y-1">
+              <div class="flex items-center space-x-1.5 text-xs font-bold text-[#00324D]"><i data-lucide="key-round" class="w-4 h-4 text-emerald-600"></i><span>bcrypt coste 12</span></div>
+              <p class="text-[11px] text-slate-500">Sal propia y hash lento</p>
+            </div>
+            <div class="p-3 bg-white rounded-xl border border-slate-200 shadow-2xs space-y-1">
+              <div class="flex items-center space-x-1.5 text-xs font-bold text-[#00324D]"><i data-lucide="eye-off" class="w-4 h-4 text-blue-600"></i><span>Anti-enumeración</span></div>
+              <p class="text-[11px] text-slate-500">Misma respuesta y mismo tiempo</p>
+            </div>
+            <div class="p-3 bg-white rounded-xl border border-slate-200 shadow-2xs space-y-1">
+              <div class="flex items-center space-x-1.5 text-xs font-bold text-[#00324D]"><i data-lucide="gauge" class="w-4 h-4 text-rose-600"></i><span>Rate limiting</span></div>
+              <p class="text-[11px] text-slate-500">10 peticiones cada 15 min</p>
+            </div>
+            <div class="p-3 bg-white rounded-xl border border-slate-200 shadow-2xs space-y-1">
+              <div class="flex items-center space-x-1.5 text-xs font-bold text-[#00324D]"><i data-lucide="git-commit" class="w-4 h-4 text-purple-600"></i><span>6 Commits Atómicos</span></div>
+              <p class="text-[11px] text-slate-500">Primera sesión de la Semana 3</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-500 pt-2 border-t border-slate-200">
+            <span class="flex items-center gap-1.5"><i data-lucide="calendar" class="w-4 h-4 text-emerald-700"></i> Semana 3 · Día 11</span>
+            <span class="flex items-center gap-1.5"><i data-lucide="clock" class="w-4 h-4 text-blue-600"></i> 4 Horas Presenciales</span>
+            <span class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-rose-500"></i> Ambiente 3 · CADPH Garzón</span>
+            <span class="flex items-center gap-1.5"><i data-lucide="user-check" class="w-4 h-4 text-purple-600"></i> Instructor Líder ADSO</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: OBJETIVOS -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="OBJETIVOS & COMPETENCIAS" data-title="Objetivos & Competencias">
+        <div class="max-w-5xl mx-auto w-full space-y-5">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-slate-100 rounded-full text-xs font-bold text-slate-700"><i data-lucide="target" class="w-3.5 h-3.5 text-emerald-700"></i><span>Resultados de Aprendizaje & Criterios de Evaluación</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Al terminar la sesión, el aprendiz…</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            <div class="p-5 bg-white rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center"><i data-lucide="key-round" class="w-5 h-5"></i></div>
+              <h3 class="text-base font-bold text-slate-900">1. Protege contraseñas</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Explica la diferencia entre hash y cifrado, la sal y el coste de bcrypt, y por qué el límite de 72 bytes obliga a validar antes de hashear.</p>
+            </div>
+            <div class="p-5 bg-white rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+              <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center"><i data-lucide="database" class="w-5 h-5"></i></div>
+              <h3 class="text-base font-bold text-slate-900">2. Registra con transacción</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Guarda usuario pendiente y token en una sola transacción, con <code class="font-mono">ON CONFLICT DO NOTHING</code> y solo el hash SHA-256 del token.</p>
+            </div>
+            <div class="p-5 bg-white rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+              <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center"><i data-lucide="eye-off" class="w-5 h-5"></i></div>
+              <h3 class="text-base font-bold text-slate-900">3. Evita la enumeración</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Responde 202 genérica, iguala el tiempo de respuesta y limita las peticiones para que nadie descubra qué correos tienen cuenta.</p>
+            </div>
+          </div>
+          <div class="p-4 bg-emerald-50/70 border border-emerald-200 rounded-xl text-xs text-slate-700 flex items-start gap-3">
+            <i data-lucide="info" class="w-4 h-4 text-emerald-700 shrink-0 mt-0.5"></i>
+            <div><strong class="text-emerald-950">Criterio de evaluación:</strong> el aprendiz registra una cuenta desde Bruno, comprueba en <code class="font-mono">psql</code> que el hash empieza por <code class="font-mono">$2b$12$</code> y que el token está guardado solo como SHA-256, y explica por qué un correo repetido recibe la misma respuesta.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: HOJA DE RUTA -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="HOJA DE RUTA DEL MONTAJE" data-title="Hoja de Ruta del Montaje">
+        <div class="max-w-5xl mx-auto w-full space-y-5">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold"><i data-lucide="map" class="w-3.5 h-3.5 text-blue-600"></i><span>Antes de la teoría · Lo que vamos a construir hoy</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Hoja de Ruta: del formulario a la fila en PostgreSQL</h2>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-slate-900 text-slate-300 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-snug">mi-proyecto-adso/
+├── database/seeds/
+│   └── <span class="text-emerald-400 font-bold">99_reset_pruebas_sesion_11.sql</span> <span class="text-slate-400"># HITO 6</span>
+└── server/
+    ├── package.json                <span class="text-amber-300 font-bold">+ 2 dependencias</span> <span class="text-slate-400"># HITO 1</span>
+    ├── .env.example                <span class="text-amber-300 font-bold">+ ENABLE_DEV_ROUTES</span> <span class="text-slate-400"># HITO 5</span>
+    ├── <span class="text-emerald-400 font-bold">bruno-registro/</span>            <span class="text-slate-400"># HITO 6 · 8 peticiones</span>
+    └── src/
+        ├── config/
+        │   └── <span class="text-amber-300 font-bold">environment.js</span>       <span class="text-slate-400"># HITO 5 · MODIFICAR</span>
+        ├── controllers/
+        │   └── <span class="text-emerald-400 font-bold">authController.js</span>    <span class="text-slate-400"># HITO 4</span>
+        ├── middlewares/
+        │   └── <span class="text-emerald-400 font-bold">rateLimiter.js</span>       <span class="text-slate-400"># HITO 5</span>
+        ├── repositories/
+        │   └── <span class="text-amber-300 font-bold">UserRepository.js</span>     <span class="text-slate-400"># HITO 3 · MODIFICAR</span>
+        ├── routes/
+        │   └── <span class="text-emerald-400 font-bold">authRoutes.js</span>        <span class="text-slate-400"># HITO 5</span>
+        ├── services/                      <span class="text-slate-400"># carpeta nueva</span>
+        │   └── <span class="text-emerald-400 font-bold">authService.js</span>       <span class="text-slate-400"># HITO 4</span>
+        ├── utils/
+        │   ├── <span class="text-emerald-400 font-bold">password.js</span>          <span class="text-slate-400"># HITO 1</span>
+        │   ├── <span class="text-emerald-400 font-bold">tokens.js</span>            <span class="text-slate-400"># HITO 1</span>
+        │   └── <span class="text-amber-300 font-bold">validators.js</span>        <span class="text-slate-400"># HITO 2 · MODIFICAR</span>
+        └── <span class="text-amber-300 font-bold">app.js</span>                      <span class="text-slate-400"># HITO 5 · MODIFICAR</span>
+<span class="text-slate-400">Verde = CREAR · Ámbar = MODIFICAR · el resto ya existe</span></div>
+            <div class="space-y-3 text-xs">
+              <div class="p-3.5 bg-white border border-slate-200 rounded-xl space-y-1"><span class="font-bold text-[#00324D] block">¿Qué recibe del pasado?</span><p class="text-slate-600">Las tablas <code class="font-mono">users</code> y <code class="font-mono">verification_tokens</code> con <code class="font-mono">token_hash CHAR(64)</code> (Sesión 06), el <code class="font-mono">UserRepository</code> parametrizado (Sesión 09) y los validadores, <code class="font-mono">AppError</code> y el formato estándar de errores (Sesiones 08 a 10).</p></div>
+              <div class="p-3.5 bg-white border border-slate-200 rounded-xl space-y-1"><span class="font-bold text-emerald-700 block">¿Qué entrega al futuro?</span><p class="text-slate-600"><code class="font-mono">verifyPassword</code> para el login (Sesión 14) y un token listo para viajar en el correo de verificación (Sesión 12).</p></div>
+              <div class="p-3.5 bg-amber-50 border border-amber-200 rounded-xl space-y-1"><span class="font-bold text-amber-900 block">Alcance de hoy</span><p class="text-amber-950">La cuenta queda <strong>pendiente</strong> (<code class="font-mono">is_verified = false</code>). Todavía no se envía ningún correo ni se puede iniciar sesión.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: HITOS -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="HOJA DE RUTA DEL MONTAJE" data-title="Los 6 Commits Atómicos">
+        <div class="max-w-5xl mx-auto w-full space-y-5">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-purple-50 text-purple-900 border border-purple-200 rounded-full text-xs font-bold"><i data-lucide="check-square" class="w-3.5 h-3.5 text-purple-600"></i><span>Conventional Commits v1.0.0 · Trazabilidad en GitHub</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Los 6 Hitos Atómicos de la Sesión</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            <div class="p-4 bg-white border border-slate-200 rounded-xl space-y-2"><span class="font-mono font-bold text-emerald-700">Hito 1 · Criptografía</span><div class="font-mono text-slate-800 text-[11px]">feat(auth): utilidades de hash bcrypt y tokens sha-256</div></div>
+            <div class="p-4 bg-white border border-slate-200 rounded-xl space-y-2"><span class="font-mono font-bold text-blue-700">Hito 2 · Validación</span><div class="font-mono text-slate-800 text-[11px]">feat(auth): validadores de correo y contrasena con limite de 72 bytes</div></div>
+            <div class="p-4 bg-white border border-slate-200 rounded-xl space-y-2"><span class="font-mono font-bold text-[#00324D]">Hito 3 · Repositorio</span><div class="font-mono text-slate-800 text-[11px]">feat(users): registro transaccional con on conflict do nothing</div></div>
+            <div class="p-4 bg-white border border-slate-200 rounded-xl space-y-2"><span class="font-mono font-bold text-rose-700">Hito 4 · Servicio y controlador</span><div class="font-mono text-slate-800 text-[11px]">feat(auth): servicio y controlador de registro con respuesta generica</div></div>
+            <div class="p-4 bg-white border border-slate-200 rounded-xl space-y-2"><span class="font-mono font-bold text-amber-700">Hito 5 · Límite y rutas</span><div class="font-mono text-slate-800 text-[11px]">feat(auth): rate limiting, ruta post register y rutas dev bajo bandera</div></div>
+            <div class="p-4 bg-white border border-slate-200 rounded-xl space-y-2"><span class="font-mono font-bold text-purple-700">Hito 6 · Pruebas</span><div class="font-mono text-slate-800 text-[11px]">test(api): coleccion bruno de registro y reinicio de pruebas</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: PREPARACIÓN -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="PREPARACIÓN DEL MONTAJE" data-title="Antes de Empezar: Verifique las Sesiones 06, 09 y 10">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold">
+            <i data-lucide="clipboard-check" class="w-3.5 h-3.5 text-blue-600"></i><span>Preparación · 5 minutos · Nada se escribe hasta que esto funcione</span>
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Antes de empezar: esquema, repositorio y servidor listos</h2>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="min-w-full text-xs">
+                <thead class="bg-slate-50 text-slate-700"><tr><th class="text-left p-2.5 font-bold">Necesita</th><th class="text-left p-2.5 font-bold">Viene de</th><th class="text-left p-2.5 font-bold">Cómo comprobarlo</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr><td class="p-2.5">Tablas <code class="font-mono">users</code> y <code class="font-mono">verification_tokens</code> con <code class="font-mono">token_hash CHAR(64)</code></td><td class="p-2.5 font-bold">S06</td><td class="p-2.5"><code class="font-mono">psql -U postgres -d adso_auth_db -c "\d verification_tokens"</code></td></tr>
+                  <tr><td class="p-2.5"><code class="font-mono">UserRepository</code> parametrizado y <code class="font-mono">AppError</code></td><td class="p-2.5 font-bold">S08 · S09</td><td class="p-2.5"><code class="font-mono">server/src/repositories/</code></td></tr>
+                  <tr><td class="p-2.5">Validadores, <code class="font-mono">asyncHandler</code> y errores estándar</td><td class="p-2.5 font-bold">S09 · S10</td><td class="p-2.5"><code class="font-mono">server/src/utils/validators.js</code></td></tr>
+                  <tr><td class="p-2.5">Colección Bruno anterior y servidor con ambas bases</td><td class="p-2.5 font-bold">S10 cerrada</td><td class="p-2.5"><code class="font-mono">/api/health</code></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="lg:col-span-5 space-y-3 text-xs">
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Valide antes de continuar</strong>
+                <pre><code class="language-bash"># Terminal 1 · carpeta server (queda abierta toda la sesión)
+npm run dev
+
+# Terminal 2 · carpeta server
+(Invoke-RestMethod http://localhost:3000/api/health).services</code></pre>
+                <p class="text-emerald-950">Resultado esperado: <code class="font-mono">postgres</code> y <code class="font-mono">mongodb</code> con <code class="font-mono">status: healthy</code>.</p>
+              </div>
+              <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-blue-950"><strong>Dos terminales:</strong> la 1 solo ejecuta el servidor; la 2, validaciones y <code class="font-mono">git</code>. Hoy se trabaja desde la carpeta <code class="font-mono">server</code>, salvo el reinicio de pruebas y <code class="font-mono">psql</code>, que usan rutas desde la raíz.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: HASH VS CIFRADO -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: CONCEPTOS & SEGURIDAD" data-title="Hash vs Cifrado: Función Unidireccional">
+        <div class="max-w-5xl mx-auto w-full space-y-5">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-slate-100 rounded-full text-xs font-bold text-slate-700"><i data-lucide="lock-keyhole" class="w-3.5 h-3.5 text-emerald-600"></i><span>Bloque 1 · Concepto 1 de 6</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Hash vs cifrado: una puerta con y sin llave</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-5 bg-white border border-slate-200 rounded-2xl space-y-2">
+              <strong class="text-slate-900 block text-sm">Cifrado (bidireccional)</strong>
+              <ul class="space-y-1.5 text-slate-600 list-disc list-inside">
+                <li>Con la <strong>clave</strong> se recupera el texto original.</li>
+                <li>Sirve para datos que hay que volver a leer (un archivo, un mensaje).</li>
+                <li>Si se roba la clave, se leen <strong>todas</strong> las contraseñas.</li>
+              </ul>
+            </div>
+            <div class="p-5 bg-emerald-50/60 border border-emerald-200 rounded-2xl space-y-2">
+              <strong class="text-emerald-900 block text-sm">Hash (unidireccional)</strong>
+              <ul class="space-y-1.5 text-emerald-950 list-disc list-inside">
+                <li>No existe operación inversa: del hash <strong>no se recupera</strong> la contraseña.</li>
+                <li>Para el login se hashea lo que escribe el usuario y se <strong>compara</strong> con el guardado.</li>
+                <li>Ni el administrador de la base de datos puede leer la contraseña.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-950 flex items-start gap-2"><i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5"></i><span>Una contraseña nunca debe poder leerse: ni se cifra, ni se guarda en texto plano, ni se escribe en un log. Solo se guarda su hash.</span></div>
+        </div>
+      </section>
+
+      <!-- SLIDE: SAL Y COSTE -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: CONCEPTOS & SEGURIDAD" data-title="Sal y Coste: Anatomía de un Hash bcrypt">
+        <div class="max-w-5xl mx-auto w-full space-y-5">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-full text-xs font-bold"><i data-lucide="shuffle" class="w-3.5 h-3.5 text-emerald-700"></i><span>Bloque 1 · Concepto 2 de 6</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Sal aleatoria y coste: lo que hace fuerte a bcrypt</h2>
+          <div class="bg-slate-900 p-4 rounded-xl overflow-x-auto">
+            <div class="font-mono text-xs sm:text-sm whitespace-nowrap"><span class="text-amber-300 font-bold">$2b$</span><span class="text-rose-300 font-bold">12$</span><span class="text-sky-300">N9qo8uLOickgx2ZMRZoMye</span><span class="text-emerald-300">IjZAgcfl7p92ldGxad68LJZdL17lhWy</span></div>
+            <div class="font-mono text-[11px] text-slate-400 pt-2 whitespace-nowrap">4 caracteres + 3 (coste) + 22 de sal + 31 de hash = <strong class="text-white">60 caracteres</strong> (ejemplo con la forma real, no es una contraseña tuya)</div>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 text-xs">
+            <div class="p-3.5 bg-white border border-slate-200 rounded-xl space-y-1"><span class="font-mono font-bold text-amber-700">$2b$</span><p class="text-slate-600">Versión del algoritmo bcrypt.</p></div>
+            <div class="p-3.5 bg-white border border-slate-200 rounded-xl space-y-1"><span class="font-mono font-bold text-rose-700">12$</span><p class="text-slate-600">Coste: 2<sup>12</sup> = 4096 rondas. Subirlo en 1 <strong>duplica</strong> el tiempo.</p></div>
+            <div class="p-3.5 bg-white border border-slate-200 rounded-xl space-y-1"><span class="font-mono font-bold text-sky-700">22 de sal</span><p class="text-slate-600">Aleatoria y distinta por contraseña; viaja <strong>dentro</strong> del hash.</p></div>
+            <div class="p-3.5 bg-white border border-slate-200 rounded-xl space-y-1"><span class="font-mono font-bold text-emerald-700">31 de hash</span><p class="text-slate-600">El resultado de mezclar contraseña y sal.</p></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-950"><strong class="block">Por qué la sal</strong>Dos usuarios con la contraseña <code class="font-mono">Clave2026segura</code> tienen hashes distintos: robar la tabla no revela quién repite contraseña ni permite usar tablas precalculadas.</div>
+            <div class="p-3.5 bg-rose-50 border border-rose-200 rounded-xl text-rose-950"><strong class="block">Por qué el coste</strong>Para el login, 250 ms es imperceptible. Para quien prueba millones de contraseñas robadas, cada intento cuesta 250 ms. <strong>Nunca</strong> SHA-256 ni MD5 para contraseñas: son demasiado rápidos.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: 72 BYTES -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: CONCEPTOS & SEGURIDAD" data-title="El Límite de 72 Bytes de bcrypt">
+        <div class="max-w-5xl mx-auto w-full space-y-5">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-amber-50 text-amber-900 border border-amber-200 rounded-full text-xs font-bold"><i data-lucide="ruler" class="w-3.5 h-3.5 text-amber-600"></i><span>Bloque 1 · Concepto 3 de 6</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">72 bytes, no 72 caracteres</h2>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="space-y-2 text-xs">
+              <div class="p-3.5 bg-white border border-slate-200 rounded-xl"><strong class="block text-slate-900">1. bcrypt solo mira los primeros 72 bytes</strong><span class="text-slate-600">Lo que sobra se <strong>ignora en silencio</strong>: dos contraseñas largas que solo difieren después del byte 72 darían el mismo hash.</span></div>
+              <div class="p-3.5 bg-white border border-slate-200 rounded-xl"><strong class="block text-slate-900">2. UTF-8 usa 1 a 4 bytes por carácter</strong><span class="text-slate-600">La letra <code class="font-mono">a</code> ocupa 1 byte; <code class="font-mono">ñ</code> y las tildes, 2 bytes. 36 letras <code class="font-mono">ñ</code> y un número ya son 73 bytes, con solo 37 caracteres.</span></div>
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl"><strong class="text-emerald-900">3. Decisión: se rechaza, no se corta</strong> <span class="text-emerald-950">Cortar sin avisar dejaría al usuario con una contraseña distinta a la que cree tener. Se mide con <code class="font-mono">Buffer.byteLength</code> y se responde 400.</span></div>
+            </div>
+            <div class="space-y-2">
+              <div class="bg-slate-900 p-4 rounded-xl font-mono text-xs overflow-x-auto text-slate-200 space-y-1">
+                <div class="text-slate-400">// En Node.js, medir bytes y caracteres es distinto</div>
+                <div>'a'.length            <span class="text-slate-400">// 1 carácter</span></div>
+                <div>Buffer.byteLength('a') <span class="text-slate-400">// 1 byte</span></div>
+                <div>'ñ'.length            <span class="text-slate-400">// 1 carácter</span></div>
+                <div class="text-amber-300">Buffer.byteLength('ñ') <span class="text-slate-400">// 2 bytes</span></div>
+              </div>
+              <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-950"><strong>Unicode estable (NFC):</strong> la misma <code class="font-mono">é</code> se puede escribir como un carácter o como <code class="font-mono">e</code> más una tilde, según el sistema. Se normaliza a NFC antes de medir y de hashear para que macOS y Windows produzcan el mismo hash.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: SHA-256 TOKEN VS CONTRASEÑA -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: CONCEPTOS & SEGURIDAD" data-title="SHA-256: Sí para Tokens, No para Contraseñas">
+        <div class="max-w-5xl mx-auto w-full space-y-5">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-purple-50 text-purple-900 border border-purple-200 rounded-full text-xs font-bold"><i data-lucide="binary" class="w-3.5 h-3.5 text-purple-600"></i><span>Bloque 1 · Concepto 4 de 6</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Mismo hash rápido, dos resultados opuestos</h2>
+          <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <table class="min-w-full text-xs">
+              <thead class="bg-slate-50 text-slate-700"><tr><th class="text-left p-2.5 font-bold">&nbsp;</th><th class="text-left p-2.5 font-bold">Contraseña de un humano</th><th class="text-left p-2.5 font-bold">Token de verificación</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr><td class="p-2.5 font-bold">Origen</td><td class="p-2.5">La elige una persona: palabras, fechas, nombres</td><td class="p-2.5"><code class="font-mono">randomBytes(32)</code>: 256 bits aleatorios</td></tr>
+                <tr><td class="p-2.5 font-bold">Posibilidades</td><td class="p-2.5">Millones de candidatas probables</td><td class="p-2.5">2<sup>256</sup>: imposible de adivinar probando</td></tr>
+                <tr><td class="p-2.5 font-bold">Si el hash es rápido</td><td class="p-2.5 text-rose-700 font-bold">Se prueban miles de millones por segundo</td><td class="p-2.5 text-emerald-700 font-bold">No importa: no hay nada que probar</td></tr>
+                <tr><td class="p-2.5 font-bold">Algoritmo</td><td class="p-2.5"><strong>bcrypt</strong> (lento, con sal)</td><td class="p-2.5"><strong>SHA-256</strong> (rápido, sin sal)</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <div class="p-3.5 bg-white border border-slate-200 rounded-xl"><strong class="block text-slate-900">Solo el hash en la base</strong><span class="text-slate-600">Si roban la tabla <code class="font-mono">verification_tokens</code>, no pueden activar cuentas con lo que encuentren.</span></div>
+            <div class="p-3.5 bg-white border border-slate-200 rounded-xl"><strong class="block text-slate-900">El original no sale hoy</strong><span class="text-slate-600">En la Sesión 11 el token no se devuelve ni se registra: viajará solo en el correo de la Sesión 12.</span></div>
+            <div class="p-3.5 bg-white border border-slate-200 rounded-xl"><strong class="block text-slate-900">Vigencia: 24 horas</strong><span class="text-slate-600">La verificación de correo puede esperar. El token de recuperar contraseña tendrá solo 15 a 60 minutos.</span></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: ENUMERACIÓN -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: CONCEPTOS & SEGURIDAD" data-title="Enumeración de Usuarios: por Respuesta y por Tiempo">
+        <div class="max-w-5xl mx-auto w-full space-y-5">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-rose-50 text-rose-900 border border-rose-200 rounded-full text-xs font-bold"><i data-lucide="user-search" class="w-3.5 h-3.5 text-rose-600"></i><span>Bloque 1 · Concepto 5 de 6 · OWASP: enumeración de cuentas</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Que nadie descubra qué correos tienen cuenta</h2>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-white border border-slate-200 rounded-2xl space-y-2">
+              <strong class="text-slate-900 flex items-center gap-1.5"><i data-lucide="message-square" class="w-4 h-4 text-rose-600"></i> Canal 1 · La respuesta</strong>
+              <p class="text-slate-600">Un <code class="font-mono">409 "el correo ya existe"</code> le dice a un atacante que ese correo tiene cuenta. Con una lista de correos filtrados, averigua cuáles probar. Por eso:</p>
+              <ul class="space-y-1 list-disc list-inside text-slate-700">
+                <li>Correo nuevo y correo existente → la misma <strong>202 Accepted</strong>.</li>
+                <li>No es 201 (no se creó nada visible) ni 409 (revelaría).</li>
+                <li>En la Sesión 12, al dueño del correo existente se le enviará un aviso.</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-white border border-slate-200 rounded-2xl space-y-2">
+              <strong class="text-slate-900 flex items-center gap-1.5"><i data-lucide="timer" class="w-4 h-4 text-amber-600"></i> Canal 2 · El tiempo</strong>
+              <p class="text-slate-600">Si solo hasheáramos con correos nuevos, esa respuesta tardaría cientos de milisegundos y la del correo existente unos pocos: <strong>el cronómetro delataría</strong> el resultado. Por eso:</p>
+              <ul class="space-y-1 list-disc list-inside text-slate-700">
+                <li>El hash bcrypt se calcula <strong>siempre</strong>, incluso si el correo existe.</li>
+                <li>El servicio fija un <strong>tiempo mínimo</strong> de respuesta (400 ms), porque confirmar (<code class="font-mono">COMMIT</code>) o deshacer (<code class="font-mono">ROLLBACK</code>) la transacción no tarda igual.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-950 flex items-start gap-2"><i data-lucide="shield-check" class="w-4 h-4 text-emerald-700 shrink-0 mt-0.5"></i><span>La validación de formato (400) sí responde rápido y distinto: no revela nada sobre cuentas, solo sobre el formato de los datos enviados.</span></div>
+        </div>
+      </section>
+
+      <!-- SLIDE: CAPAS -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: CONCEPTOS & SEGURIDAD" data-title="Capas del Registro: Ruta, Límite, Controlador, Servicio, Repositorio">
+        <div class="max-w-5xl mx-auto w-full space-y-5">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold"><i data-lucide="layers" class="w-3.5 h-3.5 text-blue-600"></i><span>Bloque 1 · Concepto 6 de 6 · Una responsabilidad por capa</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Cinco capas, cada una con una sola tarea</h2>
+          <ol class="grid grid-cols-1 md:grid-cols-5 gap-2 text-xs">
+            <li class="p-3 bg-white border border-slate-200 rounded-xl space-y-1"><span class="font-mono font-bold text-[#00324D] block">1 · Ruta</span><span class="text-slate-600"><code class="font-mono">authRoutes.js</code>: une método, URL y middlewares.</span></li>
+            <li class="p-3 bg-rose-50 border border-rose-200 rounded-xl space-y-1"><span class="font-mono font-bold text-rose-800 block">2 · Limitador</span><span class="text-rose-950"><code class="font-mono">rateLimiter.js</code>: corta el exceso <strong>antes</strong> de gastar CPU.</span></li>
+            <li class="p-3 bg-white border border-slate-200 rounded-xl space-y-1"><span class="font-mono font-bold text-blue-700 block">3 · Controlador</span><span class="text-slate-600"><code class="font-mono">authController.js</code>: HTTP y validación de entrada.</span></li>
+            <li class="p-3 bg-white border border-slate-200 rounded-xl space-y-1"><span class="font-mono font-bold text-emerald-700 block">4 · Servicio</span><span class="text-slate-600"><code class="font-mono">authService.js</code>: reglas (hash, token, tiempo).</span></li>
+            <li class="p-3 bg-white border border-slate-200 rounded-xl space-y-1"><span class="font-mono font-bold text-purple-700 block">5 · Repositorio</span><span class="text-slate-600"><code class="font-mono">UserRepository.js</code>: el único que escribe SQL.</span></li>
+          </ol>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 bg-white border border-slate-200 rounded-xl"><strong class="block text-slate-900">Por qué separar</strong><span class="text-slate-600">El controlador no sabe de bcrypt ni de SQL; el servicio no conoce <code class="font-mono">req</code> ni <code class="font-mono">res</code>. En la Sesión 14 el login reutiliza el servicio sin tocar el repositorio.</span></div>
+            <div class="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-950"><strong class="block">Orden de defensa</strong>Primero el límite (barato), luego la validación (barata) y solo al final bcrypt (caro) y la base de datos.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: LIVE CODING 1 · DEPENDENCIAS -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: LIVE CODING · HITO 1" data-title="Live Coding 1: Instalar bcryptjs y express-rate-limit">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold"><i data-lucide="package" class="w-3.5 h-3.5 text-blue-600"></i><span>Paso a Paso 1 · Hito 1 · Dependencias</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 1: dos dependencias nuevas</h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5"></i>server/package.json</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold">MODIFICAR</span>
+            <span class="text-slate-500 font-semibold">Lo modifica <code class="font-mono">npm install</code>; no se edita a mano · carpeta <code class="font-mono">server</code></span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-6 space-y-2">
+              <div class="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto"><pre><code class="language-bash">npm install bcryptjs@^3.0.2 express-rate-limit@^8.2.1</code></pre></div>
+              <div class="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[320px] overflow-y-auto"><pre><code class="language-json">{
+  "name": "adso-polyglot-backend",
+  "version": "1.0.0",
+  "description": "Backend API REST con persistencia políglota PostgreSQL y MongoDB Atlas - SENA ADSO CADPH",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "keywords": [
+    "sena",
+    "adso",
+    "express",
+    "postgresql",
+    "mongodb",
+    "polyglot"
+  ],
+  "author": "Aprendiz ADSO - CADPH Garzón",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "express-rate-limit": "^8.2.1",
+    "mongoose": "^8.7.0",
+    "morgan": "^1.10.0",
+    "pg": "^8.13.0"
+  }
+}</code></pre></div>
+            </div>
+            <div class="lg:col-span-6 space-y-2 text-xs">
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block">bcryptjs</strong><span class="text-slate-600">bcrypt escrito en JavaScript puro: se instala igual en Windows, Linux y Docker, sin compilar nada.</span></div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-emerald-700 block">express-rate-limit</strong><span class="text-slate-600">Middleware que cuenta peticiones por IP. La versión 8 agrupa las direcciones IPv6 por subred para que un atacante no cambie de dirección en cada intento.</span></div>
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Valide antes de continuar · carpeta server</strong>
+                <pre><code class="language-bash">npm ls bcryptjs express-rate-limit --depth=0</code></pre>
+                <p class="text-emerald-950">Esperado: <code class="font-mono">bcryptjs@3.x</code> y <code class="font-mono">express-rate-limit@8.x</code>, sin la palabra <code class="font-mono">UNMET</code> ni <code class="font-mono">ERR</code>.</p>
+              </div>
+              <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-950"><strong>Si ve <code class="font-mono">Cannot find package 'bcryptjs'</code>:</strong> el <code class="font-mono">npm install</code> se ejecutó fuera de la carpeta <code class="font-mono">server</code>. Compruebe con <code class="font-mono">Get-Location</code> que la ruta termina en <code class="font-mono">\server</code> y repítalo.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: LIVE CODING 2 · PASSWORD.JS -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: LIVE CODING · HITO 1" data-title="Live Coding 2: password.js · hashPassword y verifyPassword">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-full text-xs font-bold"><i data-lucide="key-round" class="w-3.5 h-3.5 text-emerald-700"></i><span>Paso a Paso 2 · Hito 1 · Hash de contraseñas</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 2: <code class="font-mono text-emerald-700">password.js</code></h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5"></i>server/src/utils/password.js</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">CREAR</span>
+            <span class="text-slate-500 font-semibold">Junto a <code class="font-mono">validators.js</code> en <code class="font-mono">src/utils</code></span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[460px] overflow-y-auto"><pre><code class="language-javascript">import bcrypt from 'bcryptjs';
+
+// Coste 12 = 2^12 iteraciones (unos cientos de milisegundos por hash, según el equipo).
+// Subirlo en 1 duplica el tiempo: se ajusta según el servidor, nunca por debajo de 12.
+export const SALT_ROUNDS = 12;
+
+// Una "é" puede escribirse como 1 carácter (Windows) o como "e" + tilde (macOS, iOS):
+// se ven iguales pero son bytes distintos. NFC las unifica antes de hashear y de
+// comparar, para que la misma contraseña funcione desde cualquier dispositivo.
+const toNfc = (plainPassword) =&gt; plainPassword.normalize('NFC');
+
+/**
+ * Convierte la contraseña en un hash bcrypt de 60 caracteres ($2b$12$...).
+ */
+export async function hashPassword(plainPassword) {
+  return bcrypt.hash(toNfc(plainPassword), SALT_ROUNDS);
+}
+
+/**
+ * Compara una contraseña con un hash guardado (se usa en el login de la Sesión 14).
+ * bcrypt extrae la sal del propio hash y compara en tiempo constante.
+ */
+export async function verifyPassword(plainPassword, passwordHash) {
+  return bcrypt.compare(toNfc(plainPassword), passwordHash);
+}</code></pre></div>
+            <div class="lg:col-span-5 space-y-2 text-xs">
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block">Un solo lugar para el coste</strong><span class="text-slate-600"><code class="font-mono">SALT_ROUNDS</code> vive aquí: subir el coste en el futuro es cambiar un número.</span></div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-emerald-700 block">compare en tiempo constante</strong><span class="text-slate-600"><code class="font-mono">verifyPassword</code> saca la sal del propio hash. Se usará en el login de la Sesión 14.</span></div>
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Valide antes de continuar · carpeta server</strong>
+                <pre><code class="language-bash">node --input-type=module -e "const { hashPassword, verifyPassword } = await import('./src/utils/password.js'); const t = Date.now(); const h = await hashPassword('Clave2026segura'); console.log(h.length, h.slice(0, 7), Date.now() - t, 'ms'); console.log(await verifyPassword('Clave2026segura', h), await verifyPassword('otra', h));"</code></pre>
+                <p class="text-emerald-950">Esperado: <code class="font-mono">60 $2b$12$</code> y unos cientos de milisegundos; luego <code class="font-mono">true false</code>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: LIVE CODING 3 · TOKENS.JS -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: LIVE CODING · HITO 1" data-title="Live Coding 3: tokens.js · Token Aleatorio y su SHA-256">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-purple-50 text-purple-900 border border-purple-200 rounded-full text-xs font-bold"><i data-lucide="ticket" class="w-3.5 h-3.5 text-purple-600"></i><span>Paso a Paso 3 · Hito 1 · Token de verificación</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 3: <code class="font-mono text-purple-700">tokens.js</code></h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5"></i>server/src/utils/tokens.js</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">CREAR</span>
+            <span class="text-slate-500 font-semibold">Junto a <code class="font-mono">password.js</code></span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[460px] overflow-y-auto"><pre><code class="language-javascript">import { randomBytes, createHash } from 'node:crypto';
+
+// 24 horas: el usuario puede no abrir el correo enseguida.
+// (La recuperación de contraseña usará una vigencia mucho más corta.)
+export const VERIFICATION_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * SHA-256 en hexadecimal: siempre 64 caracteres (columna token_hash CHAR(64)).
+ * Aquí basta SHA-256 (rápido) porque el token ya es aleatorio de 256 bits:
+ * no se puede adivinar probando, a diferencia de una contraseña humana.
+ */
+export function hashToken(token) {
+  return createHash('sha256').update(token).digest('hex');
+}
+
+/**
+ * Genera un token aleatorio de 32 bytes (256 bits) apto para una URL,
+ * su hash para la base de datos y su fecha de caducidad.
+ */
+export function createVerificationToken() {
+  const token = randomBytes(32).toString('base64url'); // 43 caracteres sin + / =
+  return {
+    token,
+    tokenHash: hashToken(token),
+    expiresAt: new Date(Date.now() + VERIFICATION_TOKEN_TTL_MS)
+  };
+}</code></pre></div>
+            <div class="lg:col-span-5 space-y-2 text-xs">
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block">randomBytes, nunca Math.random</strong><span class="text-slate-600"><code class="font-mono">Math.random</code> es predecible; <code class="font-mono">crypto.randomBytes</code> usa el generador seguro del sistema operativo.</span></div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-emerald-700 block">base64url</strong><span class="text-slate-600">32 bytes se convierten en 43 caracteres seguros para una URL (sin <code class="font-mono">+</code>, <code class="font-mono">/</code> ni <code class="font-mono">=</code>).</span></div>
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Valide antes de continuar · carpeta server</strong>
+                <pre><code class="language-bash">node --input-type=module -e "const t = await import('./src/utils/tokens.js'); const r = t.createVerificationToken(); console.log(r.token.length, r.tokenHash.length, r.tokenHash === t.hashToken(r.token), r.expiresAt > new Date());"</code></pre>
+                <p class="text-emerald-950">Esperado: <code class="font-mono">43 64 true true</code>.</p>
+              </div>
+              <div class="p-3 bg-purple-50 border border-purple-200 rounded-xl text-purple-950"><strong>Commit del Hito 1 · carpeta server:</strong> <code class="font-mono text-[11px]">git add package.json package-lock.json src/utils/password.js src/utils/tokens.js ; git commit -m "feat(auth): utilidades de hash bcrypt y tokens sha-256"</code></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: LIVE CODING 4 · VALIDATORS.JS -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: LIVE CODING · HITO 2" data-title="Live Coding 4: validators.js · Correo y Contraseña">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-slate-100 text-slate-800 border border-slate-200 rounded-full text-xs font-bold"><i data-lucide="wrench" class="w-3.5 h-3.5 text-blue-600"></i><span>Paso a Paso 4 · Hito 2 · Cambios en un archivo existente</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 4: <code class="font-mono text-blue-700">normalizeEmail</code> y <code class="font-mono text-blue-700">passwordProblem</code></h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5"></i>server/src/utils/validators.js</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold">MODIFICAR</span>
+            <span class="text-slate-500 font-semibold">Archivo de la Sesión 10 · así debe quedar completo</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[460px] overflow-y-auto"><pre><code class="language-javascript">import { AppError } from '../middlewares/errorHandler.js';
+
+// Sesión 11: además de espacios y @, se excluyen los caracteres de control
+// (\u0000-\u001F, \u007F: PostgreSQL rechaza el byte nulo) y &lt; &gt; " (el correo
+// se mostrará dentro de la plantilla HTML del correo de la Sesión 12).
+const EMAIL_REGEX = /^[^\s@&lt;&gt;"\u0000-\u001F\u007F]+@[^\s@&lt;&gt;"\u0000-\u001F\u007F]+\.[^\s@&lt;&gt;"\u0000-\u001F\u007F]{2,}$/;
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const OBJECT_ID_REGEX = /^[0-9a-f]{24}$/i;
+
+// Forma única del correo: sin espacios, Unicode NFC (una "é" escrita en macOS y
+// en Windows queda igual) y en minúsculas, como exige chk_users_email_lower.
+export const normalizeEmail = (value) =&gt; value.trim().normalize('NFC').toLowerCase();
+
+// Solo caracteres ASCII visibles (del ! al ~). Con ASCII, toLowerCase() de JavaScript
+// y LOWER() de PostgreSQL (chk_users_email_lower) dan siempre el mismo resultado.
+const PRINTABLE_ASCII = /^[\x21-\x7E]+$/;
+
+// Texto, máximo 150 caracteres (VARCHAR(150) de la tabla users) y formato de correo.
+// Se mide el correo YA normalizado: es el que se guarda en la base de datos.
+export const isValidEmail = (value) =&gt; {
+  if (typeof value !== 'string') return false;
+  const email = normalizeEmail(value);
+  return email.length &lt;= 150 &amp;&amp; PRINTABLE_ASCII.test(email) &amp;&amp; EMAIL_REGEX.test(email);
+};
+
+// Un id inválido se rechaza con 400 aquí; si llegara a PostgreSQL provocaría el error 22P02 (500)
+export const isUuid = (value) =&gt; typeof value === 'string' &amp;&amp; UUID_REGEX.test(value);
+
+// ObjectId de MongoDB: exactamente 24 caracteres hexadecimales.
+// (mongoose.isValidObjectId también acepta cualquier texto de 12 caracteres, por eso usamos regex)
+export const isObjectId = (value) =&gt; typeof value === 'string' &amp;&amp; OBJECT_ID_REGEX.test(value);
+
+/**
+ * Límite de resultados para listados: entero entre 1 y max.
+ * Ningún listado devuelve la colección completa: sin tope, una petición podría traer millones de documentos.
+ */
+export function parseLimit(value, { defaultLimit = 20, max = 50 } = {}) {
+  if (value === undefined) return defaultLimit;
+  const limit = typeof value === 'string' &amp;&amp; /^\d+$/.test(value) ? Number(value) : NaN;
+  if (!Number.isInteger(limit) || limit &lt; 1 || limit &gt; max) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Los datos enviados no son válidos.', {
+      limit: `Debe ser un número entero entre 1 y ${max}.`
+    });
+  }
+  return limit;
+}
+
+// Contraseña (Sesión 11). bcrypt solo usa los primeros 72 BYTES: lo que pase de
+// ahí se ignora en silencio. Por eso se mide en bytes UTF-8 (una tilde ocupa 2)
+// y se rechaza lo que exceda, en lugar de cortarlo sin avisar al usuario.
+const PASSWORD_MIN_LENGTH = 8;
+const PASSWORD_MAX_BYTES = 72;
+
+/**
+ * Devuelve el motivo por el que la contraseña no es válida, o null si es válida.
+ */
+export function passwordProblem(value) {
+  if (typeof value !== 'string') return 'Debe ser un texto.';
+  const password = value.normalize('NFC'); // Se mide igual que la hashea password.js
+  if (password.length &lt; PASSWORD_MIN_LENGTH) return `Debe tener al menos ${PASSWORD_MIN_LENGTH} caracteres.`;
+  if (Buffer.byteLength(password, 'utf8') &gt; PASSWORD_MAX_BYTES) return `Debe ocupar como máximo ${PASSWORD_MAX_BYTES} bytes (unos 72 caracteres sin tildes).`;
+  if (!/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(password) || !/\d/.test(password)) return 'Debe combinar letras y números.';
+  return null;
+}</code></pre></div>
+            <div class="lg:col-span-5 space-y-2 text-xs">
+              <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-950 space-y-1">
+                <strong class="block">Qué cambia respecto a la Sesión 10</strong>
+                <span class="block">① <code class="font-mono">normalizeEmail</code>: recorta, normaliza a NFC y pasa a minúsculas. <code class="font-mono">isValidEmail</code> mide la longitud sobre ese resultado y solo acepta ASCII visible (así <code class="font-mono">toLowerCase()</code> de JavaScript y <code class="font-mono">LOWER()</code> de PostgreSQL coinciden siempre); rechaza espacios, caracteres de control y <code class="font-mono">&lt; &gt; "</code>.</span>
+                <span class="block">② <code class="font-mono">passwordProblem</code> al final: texto, mínimo 8, máximo 72 <strong>bytes</strong> y letras con números.</span>
+              </div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block">Primero el tipo</strong><span class="text-slate-600"><code class="font-mono">typeof value !== 'string'</code> va primero: un objeto como <code class="font-mono">{ "$gt": "" }</code> nunca llega a bcrypt.</span></div>
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Valide antes de continuar · carpeta server</strong>
+                <pre><code class="language-bash">node --input-type=module -e "const v = await import('./src/utils/validators.js'); console.log(v.normalizeEmail(' Laura.S11@Example.COM '), v.isValidEmail('laura-sin-arroba')); console.log(v.passwordProblem('Clave2026segura'), v.passwordProblem('abc1'), v.passwordProblem('ñ'.repeat(36) + '1'));"</code></pre>
+                <p class="text-emerald-950">Esperado: <code class="font-mono">laura.s11@example.com false</code> y luego <code class="font-mono">null</code> y los mensajes de mínimo de 8 caracteres y máximo de 72 bytes.</p>
+              </div>
+              <div class="p-3 bg-purple-50 border border-purple-200 rounded-xl text-purple-950"><strong>Commit del Hito 2 · carpeta server:</strong> <code class="font-mono text-[11px]">git add src/utils/validators.js ; git commit -m "feat(auth): validadores de correo y contrasena con limite de 72 bytes"</code></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: LIVE CODING 5 · USERREPOSITORY -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: LIVE CODING · HITO 3" data-title="Live Coding 5: UserRepository · Registro Transaccional">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold"><i data-lucide="database" class="w-3.5 h-3.5 text-blue-600"></i><span>Paso a Paso 5 · Hito 3 · Usuario y token: los dos o ninguno</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 5: <code class="font-mono text-blue-700">createUserWithVerificationToken</code></h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5"></i>server/src/repositories/UserRepository.js</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold">MODIFICAR</span>
+            <span class="text-slate-500 font-semibold">Archivo de la Sesión 09 · así debe quedar completo</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[460px] overflow-y-auto"><pre><code class="language-javascript">import { pool } from '../config/db.js';
+import { AppError } from '../middlewares/errorHandler.js';
+
+// Código de PostgreSQL para violación de restricción UNIQUE
+const PG_UNIQUE_VIOLATION = '23505';
+
+// El correo se guarda siempre en minúsculas (lo exige chk_users_email_lower de la Sesión 06)
+const normalizeEmail = (email) =&gt; email.trim().toLowerCase();
+
+/**
+ * Crea un usuario y devuelve sus datos públicos (incluido el UUID generado por PostgreSQL).
+ * SOLO para la ruta de laboratorio de la Sesión 09: su 409 "ya registrado" revela
+ * qué correos existen. El registro real usa createUserWithVerificationToken.
+ */
+async function createUser({ email, passwordHash, role = 'user' }) {
+  try {
+    const { rows } = await pool.query(
+      `INSERT INTO users (email, password_hash, role)
+       VALUES ($1, $2, $3)
+       RETURNING id, email, role, is_verified, created_at, updated_at`,
+      [normalizeEmail(email), passwordHash, role]
+    );
+    return rows[0];
+  } catch (err) {
+    if (err.code === PG_UNIQUE_VIOLATION &amp;&amp; err.constraint === 'uq_users_email') {
+      throw new AppError(409, 'EMAIL_ALREADY_EXISTS', 'El correo ya está registrado.');
+    }
+    throw err; // Cualquier otro error lo maneja el errorHandler global (500)
+  }
+}
+
+/**
+ * Registro (Sesión 11): crea el usuario PENDIENTE (is_verified = FALSE) y su token
+ * de verificación en UNA transacción. O se guardan los dos, o ninguno.
+ * Devuelve los datos públicos del usuario, o null si el correo ya estaba registrado.
+ */
+async function createUserWithVerificationToken({ email, passwordHash, tokenHash, expiresAt }) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    // ON CONFLICT DO NOTHING: si el correo ya existe no se lanza error 23505,
+    // simplemente no se inserta nada y RETURNING devuelve 0 filas.
+    // El rol queda en su DEFAULT 'user': ningún dato del cliente decide el rol.
+    const { rows } = await client.query(
+      `INSERT INTO users (email, password_hash)
+       VALUES ($1, $2)
+       ON CONFLICT (email) DO NOTHING
+       RETURNING id, email, role, is_verified, created_at, updated_at`,
+      [normalizeEmail(email), passwordHash]
+    );
+
+    if (rows.length === 0) {
+      await client.query('ROLLBACK');
+      client.release(); // Conexión sana: vuelve al pool
+      return null;
+    }
+
+    const user = rows[0];
+    await client.query(
+      `INSERT INTO verification_tokens (user_id, token_hash, expires_at)
+       VALUES ($1, $2, $3)`,
+      [user.id, tokenHash, expiresAt]
+    );
+
+    await client.query('COMMIT');
+    client.release();
+    return user;
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() =&gt; {}); // Si falla el token, tampoco queda el usuario
+    // release(err) DESCARTA la conexión en lugar de devolverla al pool:
+    // si quedó rota, la siguiente petición no la recibirá.
+    client.release(err);
+    throw err;
+  }
+}
+
+/**
+ * Busca un usuario por correo. Devuelve null si no existe.
+ */
+async function findByEmail(email) {
+  const { rows } = await pool.query(
+    `SELECT id, email, role, is_verified, created_at, updated_at
+       FROM users
+      WHERE email = $1
+      LIMIT 1`,
+    [normalizeEmail(email)]
+  );
+  return rows[0] ?? null;
+}
+
+/**
+ * Busca un usuario por su UUID. Devuelve null si no existe.
+ */
+async function findById(id) {
+  const { rows } = await pool.query(
+    `SELECT id, email, role, is_verified, created_at, updated_at
+       FROM users
+      WHERE id = $1`,
+    [id]
+  );
+  return rows[0] ?? null;
+}
+
+/**
+ * Activa la cuenta y elimina sus tokens de verificación en UNA transacción.
+ * Devuelve el usuario activado, o null si no existe o ya estaba verificado.
+ *
+ * ⚠️ Una transacción necesita UN MISMO cliente: pool.query('BEGIN') no sirve,
+ *    porque cada pool.query puede ejecutarse en una conexión distinta del pool.
+ */
+async function verifyUser(id) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const { rows } = await client.query(
+      `UPDATE users
+          SET is_verified = TRUE
+        WHERE id = $1 AND is_verified = FALSE
+        RETURNING id, email, role, is_verified, created_at, updated_at`,
+      [id]
+    );
+
+    if (rows.length === 0) {
+      await client.query('ROLLBACK');
+      return null;
+    }
+
+    // Tokens de un solo uso: al activar la cuenta ya no deben servir más
+    await client.query('DELETE FROM verification_tokens WHERE user_id = $1', [id]);
+
+    await client.query('COMMIT');
+    return rows[0];
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() =&gt; {}); // Si falla algo, se deshace TODO
+    throw err;
+  } finally {
+    client.release(); // Devolver SIEMPRE la conexión al pool (si no, el pool se agota)
+  }
+}
+
+export const UserRepository = {
+  createUser,
+  createUserWithVerificationToken,
+  findByEmail,
+  findById,
+  verifyUser
+};</code></pre></div>
+            <div class="lg:col-span-5 space-y-2 text-xs">
+              <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-950 space-y-1">
+                <strong class="block">Qué cambia respecto a la Sesión 09</strong>
+                <span class="block">① La función nueva <code class="font-mono">createUserWithVerificationToken</code>, debajo de <code class="font-mono">createUser</code>.</span>
+                <span class="block">② Se agrega al objeto exportado <code class="font-mono">UserRepository</code>.</span>
+                <span class="block">③ <code class="font-mono">createUser</code> queda marcado como solo de laboratorio; <code class="font-mono">client.release(err)</code> descarta conexiones rotas.</span>
+              </div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block">pool.connect: un mismo cliente</strong><span class="text-slate-600">Una transacción necesita <strong>una</strong> conexión: <code class="font-mono">BEGIN</code>, las dos inserciones y <code class="font-mono">COMMIT</code> van por el mismo <code class="font-mono">client</code>.</span></div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-emerald-700 block">ON CONFLICT DO NOTHING</strong><span class="text-slate-600">Si el correo existe no se lanza el error 23505: <code class="font-mono">RETURNING</code> devuelve 0 filas, se hace <code class="font-mono">ROLLBACK</code> y se devuelve <code class="font-mono">null</code>. Es seguro aunque dos registros lleguen a la vez.</span></div>
+              <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-950"><strong class="block">El rol no se recibe</strong>El <code class="font-mono">INSERT</code> no menciona <code class="font-mono">role</code>: queda el <code class="font-mono">DEFAULT 'user'</code> de la tabla.</div>
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Valide · carpeta server</strong>
+                <pre><code class="language-bash">node --input-type=module -e "const { UserRepository } = await import('./src/repositories/UserRepository.js'); console.log(Object.keys(UserRepository)); process.exit(0);"</code></pre>
+                <p class="text-emerald-950">Esperado: la lista incluye <code class="font-mono">createUserWithVerificationToken</code>.</p>
+              </div>
+              <div class="p-3 bg-purple-50 border border-purple-200 rounded-xl text-purple-950"><strong>Commit del Hito 3 · carpeta server:</strong> <code class="font-mono text-[11px]">git add src/repositories/UserRepository.js ; git commit -m "feat(users): registro transaccional con on conflict do nothing"</code></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: LIVE CODING 6 · AUTHSERVICE -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: LIVE CODING · HITO 4" data-title="Live Coding 6: authService.js · Reglas del Registro">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-full text-xs font-bold"><i data-lucide="workflow" class="w-3.5 h-3.5 text-emerald-700"></i><span>Paso a Paso 6 · Hito 4 · Capa de servicio</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 6: <code class="font-mono text-emerald-700">authService.js</code></h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5"></i>server/src/services/authService.js</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">CREAR</span>
+            <span class="text-slate-500 font-semibold">Carpeta nueva: <code class="font-mono">New-Item -ItemType Directory -Force src/services</code></span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[460px] overflow-y-auto"><pre><code class="language-javascript">import { setTimeout as sleep } from 'node:timers/promises';
+import { UserRepository } from '../repositories/UserRepository.js';
+import { hashPassword } from '../utils/password.js';
+import { createVerificationToken } from '../utils/tokens.js';
+
+// Duración mínima del registro. Un correo nuevo hace INSERT + INSERT + COMMIT y uno
+// repetido solo un ROLLBACK: unos milisegundos de diferencia que, medidos muchas
+// veces, delatarían qué correos existen. Rellenar hasta un mínimo fijo los iguala.
+// Debe quedar por encima de lo que tarda el hash (unos cientos de ms con coste 12, según el equipo):
+// en un servidor más lento se sube. Si la petición falla (500), no se rellena.
+const MIN_RESPONSE_MS = 400;
+
+/**
+ * Registra una cuenta pendiente de verificación.
+ * No devuelve nada a propósito: el controlador responde igual exista o no el correo.
+ */
+async function registerUser({ email, password }) {
+  const startedAt = performance.now();
+
+  // 1. El hash se calcula SIEMPRE, también si el correo ya existe:
+  //    es el trabajo más costoso y ambas ramas deben hacerlo.
+  const passwordHash = await hashPassword(password);
+
+  // 2. Token de verificación: a la base de datos solo va su hash.
+  //    El token original (propiedad token) se enviará por correo con Resend
+  //    en la Sesión 12; hoy no sale del servidor ni se imprime en ningún log.
+  const { tokenHash, expiresAt } = createVerificationToken();
+
+  // 3. Usuario pendiente + token en una sola transacción.
+  //    Si el correo ya existía, el repositorio devuelve null y no guarda nada.
+  await UserRepository.createUserWithVerificationToken({ email, passwordHash, tokenHash, expiresAt });
+
+  // 4. Ambas ramas terminan, como pronto, a los MIN_RESPONSE_MS
+  const elapsed = performance.now() - startedAt;
+  if (elapsed &lt; MIN_RESPONSE_MS) await sleep(MIN_RESPONSE_MS - elapsed);
+}
+
+export const AuthService = { registerUser };</code></pre></div>
+            <div class="lg:col-span-5 space-y-2 text-xs">
+              <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl"><strong class="text-rose-800 block">El hash va siempre</strong><span class="text-rose-950">Se calcula antes de saber si el correo existe: así la parte cara es igual en los dos casos.</span></div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block">Tiempo mínimo de respuesta</strong><span class="text-slate-600">El repositorio hace un <code class="font-mono">COMMIT</code> si el correo es nuevo y un <code class="font-mono">ROLLBACK</code> si ya existe: no tardan igual. El servicio completa hasta <code class="font-mono">MIN_RESPONSE_MS</code> para que ambos caminos duren lo mismo.</span></div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-emerald-700 block">No devuelve nada</strong><span class="text-slate-600">Ni el usuario ni el token. El controlador responde igual en los dos casos; el token original se enviará por correo en la Sesión 12.</span></div>
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Valide · carpeta server</strong>
+                <pre><code class="language-bash">node --check src/services/authService.js</code></pre>
+                <p class="text-emerald-950">Sin salida = sintaxis correcta. Se prueba completo con Bruno.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: LIVE CODING 7 · AUTHCONTROLLER -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: LIVE CODING · HITO 4" data-title="Live Coding 7: authController.js · Validar y Responder 202">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold"><i data-lucide="send" class="w-3.5 h-3.5 text-blue-600"></i><span>Paso a Paso 7 · Hito 4 · Capa HTTP</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 7: <code class="font-mono text-blue-700">authController.js</code></h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5"></i>server/src/controllers/authController.js</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">CREAR</span>
+            <span class="text-slate-500 font-semibold">Junto a <code class="font-mono">healthController.js</code></span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[460px] overflow-y-auto"><pre><code class="language-javascript">import { AuthService } from '../services/authService.js';
+import { AppError } from '../middlewares/errorHandler.js';
+import { isValidEmail, normalizeEmail, passwordProblem } from '../utils/validators.js';
+
+// Mismo mensaje para correo nuevo y correo ya registrado (anti-enumeración):
+// si respondiéramos 409 "ya existe", cualquiera podría comprobar qué correos
+// tienen cuenta en la plataforma.
+const REGISTER_ACCEPTED_MESSAGE =
+  'Si el correo puede registrarse, recibirá un enlace de verificación. Revise su bandeja de entrada.';
+
+// POST /api/auth/register   Body: { "email": "...", "password": "..." }
+export async function register(req, res) {
+  // Solo se leen email y password: un "role": "admin" en el body se ignora
+  const { email, password } = req.body ?? {};
+
+  const fieldErrors = {};
+  if (!isValidEmail(email)) {
+    fieldErrors.email = 'Debe ser un correo válido de máximo 150 caracteres, sin espacios, tildes ni ñ.';
+  }
+  const passwordError = passwordProblem(password);
+  if (passwordError) fieldErrors.password = passwordError;
+
+  if (Object.keys(fieldErrors).length &gt; 0) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Los datos enviados no son válidos.', fieldErrors);
+  }
+
+  // Se trabaja con el correo normalizado: el mismo que se validó y el que se guardará
+  await AuthService.registerUser({ email: normalizeEmail(email), password });
+
+  // 202 Accepted: la solicitud se aceptó; la cuenta se activa más tarde con el enlace del correo
+  res.status(202).json({ success: true, message: REGISTER_ACCEPTED_MESSAGE });
+}</code></pre></div>
+            <div class="lg:col-span-5 space-y-2 text-xs">
+              <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl"><strong class="text-rose-800 block">Solo email y password</strong><span class="text-rose-950">Un <code class="font-mono">"role": "admin"</code> o <code class="font-mono">"is_verified": true</code> en el body se ignora: nunca se lee. Es el caso Bruno 07.</span></div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block">Todos los errores juntos</strong><span class="text-slate-600">Se acumulan en <code class="font-mono">fieldErrors</code> y se lanza un único <code class="font-mono">AppError</code> 400: el frontend marca cada campo a la vez.</span></div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-emerald-700 block">202 Accepted, mensaje genérico</strong><span class="text-slate-600">La solicitud se aceptó; la cuenta se activa más tarde con el enlace del correo. Es la misma respuesta con correo nuevo o repetido.</span></div>
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Valide · carpeta server</strong>
+                <pre><code class="language-bash">node --input-type=module -e "const c = await import('./src/controllers/authController.js'); console.log(Object.keys(c)); process.exit(0);"</code></pre>
+                <p class="text-emerald-950">Esperado: <code class="font-mono">[ 'register' ]</code>. Confirma que servicio, errores y validadores resuelven.</p>
+              </div>
+              <div class="p-3 bg-purple-50 border border-purple-200 rounded-xl text-purple-950"><strong>Commit del Hito 4 · carpeta server:</strong> <code class="font-mono text-[11px]">git add src/services src/controllers/authController.js ; git commit -m "feat(auth): servicio y controlador de registro con respuesta generica"</code></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: LIVE CODING 8 · RATELIMITER -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: LIVE CODING · HITO 5" data-title="Live Coding 8: rateLimiter.js · 10 Peticiones cada 15 Minutos">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-rose-50 text-rose-900 border border-rose-200 rounded-full text-xs font-bold"><i data-lucide="gauge" class="w-3.5 h-3.5 text-rose-600"></i><span>Paso a Paso 8 · Hito 5 · Límite de peticiones</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 8: <code class="font-mono text-rose-700">rateLimiter.js</code></h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5"></i>server/src/middlewares/rateLimiter.js</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">CREAR</span>
+            <span class="text-slate-500 font-semibold">Junto a <code class="font-mono">errorHandler.js</code> y <code class="font-mono">asyncHandler.js</code></span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[460px] overflow-y-auto"><pre><code class="language-javascript">import rateLimit from 'express-rate-limit';
+import { buildErrorPayload } from './errorHandler.js';
+
+const FIFTEEN_MINUTES_MS = 15 * 60 * 1000;
+
+export const registerLimiter = rateLimit({
+  windowMs: FIFTEEN_MINUTES_MS,
+  // 10 peticiones por IP cada 15 minutos. Cuentan TODAS, también las rechazadas:
+  // si solo contaran las exitosas, bastaría cortar la conexión antes de la
+  // respuesta para que el intento no se descontara (y el bcrypt sí se ejecutara).
+  limit: 10,
+  // Las IPv6 se agrupan por subred /56 (comportamiento por defecto de la v8):
+  // un atacante con un rango IPv6 no obtiene un contador nuevo por cada dirección.
+  standardHeaders: 'draft-7', // Cabecera RateLimit con el cupo restante
+  legacyHeaders: false,       // Sin las antiguas cabeceras X-RateLimit-*
+  handler: (req, res) =&gt; {
+    res.status(429).json(
+      buildErrorPayload(req, 429, 'TOO_MANY_REQUESTS', 'Demasiados intentos. Espere unos minutos e intente de nuevo.')
+    );
+  }
+});</code></pre></div>
+            <div class="lg:col-span-5 space-y-2 text-xs">
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block">Por qué limitar el registro</strong><span class="text-slate-600">Sin límite, un bot crea miles de cuentas falsas y, desde la Sesión 12, hace que la plataforma envíe miles de correos.</span></div>
+              <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl"><strong class="text-rose-800 block">Cuentan todas las peticiones</strong><span class="text-rose-950">No se excluyen las fallidas (<code class="font-mono">skipFailedRequests</code>): un atacante podría provocar errores o cortar la conexión para no gastar su cupo.</span></div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-emerald-700 block">Almacén en memoria</strong><span class="text-slate-600">El contador se reinicia con el servidor y no se comparte entre instancias. En producción con varias instancias se usa Redis.</span></div>
+              <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-950"><strong class="block">Detrás de un proxy</strong>Si el servidor queda tras un balanceador, hay que configurar <code class="font-mono">trust proxy</code>; si no, todos los usuarios parecerían tener la IP del proxy.</div>
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Valide · carpeta server</strong>
+                <pre><code class="language-bash">node --input-type=module -e "const m = await import('./src/middlewares/rateLimiter.js'); console.log(typeof m.registerLimiter); process.exit(0);"</code></pre>
+                <p class="text-emerald-950">Esperado: <code class="font-mono">function</code>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: LIVE CODING 9 · AUTHROUTES -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: LIVE CODING · HITO 5" data-title="Live Coding 9: authRoutes.js · Limitador antes del Controlador">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold"><i data-lucide="route" class="w-3.5 h-3.5 text-blue-600"></i><span>Paso a Paso 9 · Hito 5 · La ruta de registro</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 9: <code class="font-mono text-blue-700">authRoutes.js</code></h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5"></i>server/src/routes/authRoutes.js</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">CREAR</span>
+            <span class="text-slate-500 font-semibold">Junto a <code class="font-mono">contentRoutes.js</code></span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-6 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[460px] overflow-y-auto"><pre><code class="language-javascript">import { Router } from 'express';
+import { asyncHandler } from '../middlewares/asyncHandler.js';
+import { registerLimiter } from '../middlewares/rateLimiter.js';
+import { register } from '../controllers/authController.js';
+
+const router = Router();
+
+// El limitador va ANTES del controlador: si se agotó el cupo, el bcrypt ni se ejecuta
+router.post('/register', registerLimiter, asyncHandler(register));
+
+export default router;</code></pre></div>
+            <div class="lg:col-span-6 space-y-2 text-xs">
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block">El orden de los middlewares es el orden de ejecución</strong><span class="text-slate-600">Primero el limitador y después el controlador: si se agotó el cupo, bcrypt ni se ejecuta.</span></div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-emerald-700 block">asyncHandler</strong><span class="text-slate-600">Envía a <code class="font-mono">errorHandler</code> cualquier error de la función asíncrona: sin esto, Express 4 dejaría la petición colgada.</span></div>
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Valide · carpeta server</strong>
+                <pre><code class="language-bash">node --check src/routes/authRoutes.js</code></pre>
+                <p class="text-emerald-950">Sin salida = sintaxis correcta. Todavía no responde: falta montarla en <code class="font-mono">app.js</code>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: LIVE CODING 10 · ENVIRONMENT.JS -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: LIVE CODING · HITO 5" data-title="Live Coding 10: environment.js · Rutas de Laboratorio bajo Bandera">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-amber-50 text-amber-900 border border-amber-200 rounded-full text-xs font-bold"><i data-lucide="toggle-right" class="w-3.5 h-3.5 text-amber-600"></i><span>Paso a Paso 10 · Hito 5 · Configuración segura por defecto</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 10: la bandera <code class="font-mono text-amber-700">ENABLE_DEV_ROUTES</code></h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5"></i>server/src/config/environment.js</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold">MODIFICAR</span>
+            <span class="text-slate-500 font-semibold">Archivo de la Sesión 08 · así debe quedar completo · además <code class="font-mono">.env</code> y <code class="font-mono">.env.example</code></span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[460px] overflow-y-auto"><pre><code class="language-javascript">import dotenv from 'dotenv';
+dotenv.config();
+
+// 1. Validación fail-fast: si falta una variable crítica, el servidor NO arranca.
+//    Es mejor fallar al iniciar que fallar en plena petición de un usuario.
+const REQUIRED_VARS = ['PG_HOST', 'PG_DATABASE', 'PG_USER', 'PG_PASSWORD', 'MONGO_URI', 'CLIENT_URL'];
+const missingVars = REQUIRED_VARS.filter((name) =&gt; !process.env[name]);
+
+if (missingVars.length &gt; 0) {
+  console.error(`❌ [ADSO CONFIG] Faltan variables en server/.env: ${missingVars.join(', ')}`);
+  console.error('   Copie server/.env.example como server/.env y complete los valores.');
+  process.exit(1);
+}
+
+// 2. Conversión segura de texto a número (process.env siempre entrega strings)
+const toInt = (value, fallback) =&gt; {
+  const parsed = Number.parseInt(value ?? '', 10);
+  return Number.isNaN(parsed) ? fallback : parsed;
+};
+
+const nodeEnv = process.env.NODE_ENV || 'development';
+
+// 3. Objeto de configuración único e inmutable para toda la aplicación
+export const config = Object.freeze({
+  port: toInt(process.env.PORT, 3000),
+  nodeEnv,
+  isProduction: nodeEnv === 'production',
+
+  // Sesión 11: las rutas /api/dev/* (sin autenticación) solo existen si se piden
+  // EXPLÍCITAMENTE: NODE_ENV=development escrito en .env (no el valor por defecto)
+  // y ENABLE_DEV_ROUTES=true. Si falta cualquiera de las dos, quedan apagadas.
+  enableDevRoutes: process.env.NODE_ENV === 'development' &amp;&amp; process.env.ENABLE_DEV_ROUTES === 'true',
+
+  // Único origen autorizado por CORS (el frontend React de la Semana 4)
+  clientUrl: process.env.CLIENT_URL,
+
+  // PostgreSQL Pool Config
+  postgres: {
+    host: process.env.PG_HOST,
+    port: toInt(process.env.PG_PORT, 5432),
+    database: process.env.PG_DATABASE,
+    user: process.env.PG_USER,
+    password: process.env.PG_PASSWORD,
+    max: toInt(process.env.PG_MAX_POOL, 10),                 // Máximo de conexiones físicas abiertas
+    idleTimeoutMillis: toInt(process.env.PG_IDLE_TIMEOUT, 30000), // Cierra conexiones ociosas tras 30 s
+    connectionTimeoutMillis: 5000,                           // No esperar eternamente por una conexión libre
+    statement_timeout: 5000,                                 // Ninguna consulta puede tardar más de 5 s
+    idle_in_transaction_session_timeout: 10000               // Sesión 11: una transacción abierta y ociosa se corta a los 10 s
+  },
+
+  // MongoDB Atlas Config
+  mongo: {
+    uri: process.env.MONGO_URI
+  }
+});</code></pre></div>
+            <div class="lg:col-span-5 space-y-2 text-xs">
+              <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-950"><strong class="block">Por qué una bandera explícita</strong>Las rutas <code class="font-mono">/api/dev/*</code> revelan correos y verifican cuentas sin token. Si un despliegue olvida definir <code class="font-mono">NODE_ENV</code>, comparar solo con <code class="font-mono">production</code> las dejaría públicas. Ahora solo se montan con <code class="font-mono">NODE_ENV=development</code> <strong>y</strong> <code class="font-mono">ENABLE_DEV_ROUTES=true</code>.</div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block">También en esta versión</strong><span class="text-slate-600">Un límite de tiempo para transacciones abandonadas (<code class="font-mono">idle_in_transaction_session_timeout</code>) en el pool de PostgreSQL.</span></div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-emerald-700 block">.env y .env.example</strong><span class="text-slate-600">En <code class="font-mono">.env.example</code> agregue este bloque debajo de <code class="font-mono">CLIENT_URL</code>. En su <code class="font-mono">.env</code> agregue <code class="font-mono">ENABLE_DEV_ROUTES=true</code> y compruebe que <code class="font-mono">NODE_ENV=development</code> esté escrito (el valor por defecto no basta). El <code class="font-mono">.env</code> nunca se sube a GitHub.</span><pre class="mt-1"><code class="language-bash"># Rutas de laboratorio /api/dev/* (Sesiones 09-10, sin autenticación).
+# Solo funcionan con NODE_ENV=development. true SOLO en su computador:
+# en un servidor desplegado no copie esta línea.
+ENABLE_DEV_ROUTES=true
+
+# Origen autorizado por CORS (frontend Vite + React de la Semana 4)
+CLIENT_URL=http://localhost:5173</code></pre></div>
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Valide · carpeta server</strong>
+                <pre><code class="language-bash">node --input-type=module -e "const { config } = await import('./src/config/environment.js'); console.log(config.enableDevRoutes);"</code></pre>
+                <p class="text-emerald-950">Esperado: <code class="font-mono">true</code>. Sin esa línea, las colecciones Bruno de S09 y S10 dejan de responder (404). Quite la línea del <code class="font-mono">.env</code> y vuelva a ejecutarlo: debe dar <code class="font-mono">false</code>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: LIVE CODING 11 · APP.JS -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: LIVE CODING · HITO 5" data-title="Live Coding 11: Montar /api/auth en app.js">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold"><i data-lucide="plug" class="w-3.5 h-3.5 text-blue-600"></i><span>Paso a Paso 11 · Hito 5 · Cambios en un archivo existente</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 11: montar las rutas en <code class="font-mono text-blue-700">app.js</code></h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5"></i>server/src/app.js</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 font-extrabold">MODIFICAR</span>
+            <span class="text-slate-500 font-semibold">Archivo de la Sesión 10 · así debe quedar completo</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[460px] overflow-y-auto"><pre><code class="language-javascript">import express from 'express';
+import cors from 'cors';
+import morgan from 'morgan';
+import { config } from './config/environment.js';
+import healthRoutes from './routes/healthRoutes.js';
+import contentRoutes from './routes/contentRoutes.js';
+import authRoutes from './routes/authRoutes.js';
+import devUserRoutes from './routes/devUserRoutes.js';
+import devContentRoutes from './routes/devContentRoutes.js';
+import { notFoundHandler, errorHandler } from './middlewares/errorHandler.js';
+
+const app = express();
+
+// 0. No anunciar la tecnología del servidor (cabecera X-Powered-By: Express)
+app.disable('x-powered-by');
+
+// 1. Middlewares Globales de Infraestructura
+app.use(cors({
+  origin: config.clientUrl,
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
+}));
+
+app.use(express.json({ limit: '100kb' }));
+app.use(morgan(config.isProduction ? 'combined' : 'dev'));
+
+// 2. Montaje de Enrutadores Modulares
+app.use('/api/health', healthRoutes);
+app.use('/api/content', contentRoutes); // Público: alimenta la Landing Page
+app.use('/api/auth', authRoutes);       // Sesión 11: registro (login y logout llegan en S14-S15)
+
+// Rutas de laboratorio (Sesiones 09 y 10): NO tienen autenticación. Desde la
+// Sesión 11 se montan solo si se activan a propósito (ENABLE_DEV_ROUTES=true en
+// desarrollo): expuestas en internet revelarían qué correos están registrados y
+// permitirían verificar cuentas sin el enlace del correo.
+if (config.enableDevRoutes) {
+  app.use('/api/dev/users', devUserRoutes);
+  app.use('/api/dev/content', devContentRoutes);
+}
+
+// Ruta raíz informativa
+app.get('/', (req, res) =&gt; {
+  res.json({
+    message: '🚀 API RESTful Políglota ADSO - SENA CADPH',
+    version: '1.0.0',
+    health_check: '/api/health'
+  });
+});
+
+// 3. Ruta no encontrada (404) y 4. Manejador global de errores (SIEMPRE al final)
+app.use(notFoundHandler);
+app.use(errorHandler);
+
+export default app;</code></pre></div>
+            <div class="lg:col-span-5 space-y-2 text-xs">
+              <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-950 space-y-1">
+                <strong class="block">Qué cambia respecto a la Sesión 10</strong>
+                <span class="block">① Import de <code class="font-mono">authRoutes</code> debajo de <code class="font-mono">contentRoutes</code>.</span>
+                <span class="block">② <code class="font-mono">app.use('/api/auth', authRoutes)</code> <strong>fuera</strong> del <code class="font-mono">if</code>: el registro es público.</span>
+                <span class="block">③ Las rutas <code class="font-mono">/api/dev/*</code> pasan a depender de <code class="font-mono">config.enableDevRoutes</code>.</span>
+              </div>
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Valide · carpeta server (el servidor se reinicia al guardar)</strong>
+                <pre><code class="language-bash">try { Invoke-WebRequest http://localhost:3000/api/auth/register -Method Post -ContentType 'application/json' -Body '{}' -UseBasicParsing } catch { $_.Exception.Response.StatusCode.value__ }</code></pre>
+                <p class="text-emerald-950">Esperado: <code class="font-mono">400</code> (validación). Esta petición ya cuenta para el límite: el servidor se reinicia antes de Bruno.</p>
+              </div>
+              <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-950"><strong>Si ve <code class="font-mono">404</code>:</strong> falta montar <code class="font-mono">authRoutes</code> en <code class="font-mono">app.js</code> o quedó después de <code class="font-mono">notFoundHandler</code>. <strong>Si editó <code class="font-mono">.env</code></strong>, reinicie el servidor: <code class="font-mono">node --watch</code> no vigila ese archivo.
+              </div>
+              <div class="p-3 bg-purple-50 border border-purple-200 rounded-xl text-purple-950"><strong>Commit del Hito 5 · carpeta server:</strong> <code class="font-mono text-[11px]">git add src/config/environment.js .env.example src/middlewares/rateLimiter.js src/routes/authRoutes.js src/app.js ; git commit -m "feat(auth): rate limiting, ruta post register y rutas dev bajo bandera"</code></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: CONTRATO -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="CONTRATO TÉCNICO DE LA API" data-title="Contrato Técnico de POST /api/auth/register">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-slate-100 rounded-full text-xs font-bold text-slate-700"><i data-lucide="file-json" class="w-3.5 h-3.5 text-emerald-700"></i><span>Contrato técnico · Lo que consumirá React en la Semana 4</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Contrato de <code class="font-mono text-[#00324D]">POST /api/auth/register</code></h2>
+          <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <table class="min-w-full text-xs">
+              <thead class="bg-slate-50 text-slate-700"><tr><th class="text-left p-2.5 font-bold">Estado</th><th class="text-left p-2.5 font-bold">Cuándo</th><th class="text-left p-2.5 font-bold">Cuerpo</th></tr></thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr><td class="p-2.5 font-mono font-bold text-emerald-700">202 Accepted</td><td class="p-2.5">Datos válidos, el correo sea nuevo <strong>o ya exista</strong></td><td class="p-2.5"><code class="font-mono">success: true</code> y mensaje genérico; sin id ni token</td></tr>
+                <tr><td class="p-2.5 font-mono font-bold text-amber-700">400 Bad Request</td><td class="p-2.5">Correo o contraseña no válidos</td><td class="p-2.5"><code class="font-mono">VALIDATION_ERROR</code> con <code class="font-mono">fieldErrors</code></td></tr>
+                <tr><td class="p-2.5 font-mono font-bold text-rose-700">429 Too Many Requests</td><td class="p-2.5">Más de 10 peticiones de la misma IP en 15 minutos</td><td class="p-2.5"><code class="font-mono">TOO_MANY_REQUESTS</code> y cabecera <code class="font-mono">RateLimit</code></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] overflow-x-auto"><pre><code class="language-json">// Petición (solo estos dos campos se leen)
+{
+  "email": "laura.s11@example.com",
+  "password": "Clave2026segura"
+}
+
+// 202 · idéntica con correo nuevo o repetido
+{
+  "success": true,
+  "message": "Si el correo puede registrarse, recibirá un enlace de verificación. Revise su bandeja de entrada."
+}</code></pre></div>
+            <div class="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] overflow-x-auto"><pre><code class="language-json">// 400 · un mensaje por campo inválido
+{
+  "success": false,
+  "statusCode": 400,
+  "code": "VALIDATION_ERROR",
+  "fieldErrors": { "password": "Debe combinar letras y números." }
+}
+
+// 429 · formato estándar de error
+{
+  "success": false,
+  "statusCode": 429,
+  "code": "TOO_MANY_REQUESTS"
+}</code></pre></div>
+          </div>
+          <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-xs text-blue-950 flex items-start gap-2"><i data-lucide="info" class="w-4 h-4 text-blue-600 shrink-0 mt-0.5"></i><span>La respuesta 429 incluye la cabecera estándar <code class="font-mono">RateLimit</code> (borrador 7) con el cupo restante y el tiempo para recuperarlo.</span></div>
+        </div>
+      </section>
+
+      <!-- SLIDE: BRUNO · CREAR LA COLECCIÓN -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: PRUEBAS DE INTEGRACIÓN" data-title="Hito 6: Crear la Colección bruno-registro">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-amber-50 text-amber-900 border border-amber-200 rounded-full text-xs font-bold"><i data-lucide="flask-conical" class="w-3.5 h-3.5 text-amber-600"></i><span>Hito 6 · Parte 1 de 3 · Montar la colección en la aplicación Bruno</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Hito 6: crear la colección <code class="font-mono text-amber-700">server/bruno-registro/</code></h2>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-5 space-y-2 text-xs">
+              <ol class="space-y-2">
+                <li class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D]">1. Crear la colección.</strong> Bruno → <strong>Create Collection</strong>. <em>Name:</em> <code class="font-mono">ADSO Backend - Sesión 11 Registro Seguro</code> · <em>Location:</em> <code class="font-mono">mi-proyecto-adso\server</code> · <em>Folder Name:</em> <code class="font-mono">bruno-registro</code>.</li>
+                <li class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D]">2. Entorno.</strong> <strong>Settings → Environments → Create</strong> → <code class="font-mono">Local</code> con <code class="font-mono">baseUrl = http://localhost:3000</code> → <strong>Save</strong>.</li>
+                <li class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-950"><strong>3. Seleccione el entorno <code class="font-mono">Local</code></strong> en la esquina superior derecha. Sin él, <code class="font-mono">{{baseUrl}}</code> no se reemplaza.</li>
+                <li class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D]">4. Peticiones.</strong> Clic derecho en la colección → <strong>New Request</strong> → nombre, método y URL; <strong>Body → JSON</strong>; aserciones en <strong>Tests</strong>.</li>
+                <li class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-blue-950"><strong>5. La variable <code class="font-mono">{{registerMessage}}</code>.</strong> En la 01, pestaña <strong>Script → Post Response</strong>, guarde el mensaje de la 202. Las peticiones 02 y 07 lo comparan con <code class="font-mono">bru.getVar("registerMessage")</code>: así se comprueba que la respuesta es <strong>idéntica</strong>.</li>
+                <li class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-950"><strong>6. Antes de Run Collection</strong>, ejecute <code class="font-mono">99_reset_pruebas_sesion_11.sql</code> y <strong>reinicie el servidor</strong> (Ctrl+C y <code class="font-mono">npm run dev</code>). Cada petición que probó al armar la colección gastó cupo del límite (10 cada 15 min); sin reiniciar, verá <code class="font-mono">429</code>.</li>
+              </ol>
+            </div>
+            <div class="lg:col-span-7 space-y-2">
+              <div class="flex flex-wrap items-center gap-2 text-xs">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5"></i>server/bruno-registro/07 - Intento de Registrarse como Admin (202 Accepted).bru</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">MODELO</span>
+              </div>
+              <div class="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] overflow-x-auto max-h-[420px] overflow-y-auto"><pre><code class="language-javascript">meta {
+  name: 07 - Intento de Registrarse como Admin (202 Accepted)
+  type: http
+  seq: 7
+}
+
+post {
+  url: {{baseUrl}}/api/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "intruso.s11@example.com",
+    "password": "Clave2026segura",
+    "role": "admin",
+    "is_verified": true
+  }
+}
+
+tests {
+  test("Intento de Registrarse como Admin (202 Accepted)", function () {
+    expect(res.status).to.equal(202);
+    expect(res.body.message).to.equal(bru.getVar("registerMessage"));
+  });
+}
+
+docs {
+  Envía: un registro válido con "role": "admin" e "is_verified": true en el body.
+  Debe responder: la 202 de siempre; los campos extra se ignoran.
+  En psql: intruso.s11@example.com con role = user e is_verified = false.
+  Demuestra: el controlador solo lee email y password (sin asignación masiva).
+}</code></pre></div>
+              <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px]">
+                <div class="p-2 bg-white border border-slate-200 rounded-lg"><code class="font-mono font-bold">body:json</code><span class="block text-slate-500">Pestaña Body</span></div>
+                <div class="p-2 bg-white border border-slate-200 rounded-lg"><code class="font-mono font-bold">script:post-response</code><span class="block text-slate-500">Pestaña Script</span></div>
+                <div class="p-2 bg-white border border-slate-200 rounded-lg"><code class="font-mono font-bold">tests</code><span class="block text-slate-500">Pestaña Tests</span></div>
+                <div class="p-2 bg-white border border-slate-200 rounded-lg"><code class="font-mono font-bold">docs</code><span class="block text-slate-500">Pestaña Docs</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: BRUNO · CASOS 01–04 -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: PRUEBAS DE INTEGRACIÓN" data-title="Hito 6: Bruno Casos 01–04">
+        <div class="max-w-6xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-amber-50 text-amber-900 border border-amber-200 rounded-full text-xs font-bold"><i data-lucide="flask-conical" class="w-3.5 h-3.5 text-amber-600"></i><span>Hito 6 · Parte 2 de 3 · Registro, repetición y validación de formato</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Bruno Casos 01–04: qué enviar y qué debe responder</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <article class="p-3 bg-white border border-slate-200 rounded-xl text-xs space-y-1.5 min-w-0">
+              <div class="flex items-center justify-between gap-2"><h3 class="font-bold text-slate-900">01 · Registro válido</h3><span class="px-2 py-0.5 rounded-full font-mono font-extrabold bg-emerald-100 text-emerald-800">202</span></div>
+              <div><span class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Envía</span>
+                <pre class="mt-0.5 bg-slate-900 text-sky-200 rounded-lg p-2 font-mono text-[10.5px] leading-snug whitespace-pre-wrap break-all" style="white-space:pre-wrap;word-break:break-all"><code style="white-space:pre-wrap;word-break:break-all">POST {{baseUrl}}/api/auth/register
+{
+  "email": "Laura.S11@Example.com",
+  "password": "Clave2026segura"
+}</code></pre></div>
+              <div><span class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Debe responder</span>
+                <pre class="mt-0.5 bg-slate-900 text-emerald-200 rounded-lg p-2 font-mono text-[10.5px] leading-snug whitespace-pre-wrap break-all" style="white-space:pre-wrap;word-break:break-all"><code style="white-space:pre-wrap;word-break:break-all">{ "success": true,
+  "message": "Si el correo puede registrarse, recibirá un enlace de verificación. Revise su bandeja de entrada." }</code></pre></div>
+              <p class="text-slate-600">La cuenta queda <strong>pendiente</strong>. La respuesta no trae el id ni el token: el token original solo viajará en el correo (Sesión 12).</p>
+            </article>
+            <article class="p-3 bg-white border border-slate-200 rounded-xl text-xs space-y-1.5 min-w-0">
+              <div class="flex items-center justify-between gap-2"><h3 class="font-bold text-slate-900">02 · Mismo correo otra vez</h3><span class="px-2 py-0.5 rounded-full font-mono font-extrabold bg-emerald-100 text-emerald-800">202</span></div>
+              <div><span class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Envía</span>
+                <pre class="mt-0.5 bg-slate-900 text-sky-200 rounded-lg p-2 font-mono text-[10.5px] leading-snug whitespace-pre-wrap break-all" style="white-space:pre-wrap;word-break:break-all"><code style="white-space:pre-wrap;word-break:break-all">POST {{baseUrl}}/api/auth/register
+{
+  "email": "laura.s11@example.com",
+  "password": "OtraClave2026"
+}</code></pre></div>
+              <div><span class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Debe responder</span>
+                <pre class="mt-0.5 bg-slate-900 text-emerald-200 rounded-lg p-2 font-mono text-[10.5px] leading-snug whitespace-pre-wrap break-all" style="white-space:pre-wrap;word-break:break-all"><code style="white-space:pre-wrap;word-break:break-all">{ "success": true,
+  "message": "…el mismo mensaje de la 01…" }</code></pre></div>
+              <p class="text-slate-600">Misma respuesta, mismo tiempo: nadie puede averiguar si el correo ya tenía cuenta. <code class="font-mono">ON CONFLICT DO NOTHING</code> no toca la cuenta existente.</p>
+            </article>
+            <article class="p-3 bg-white border border-slate-200 rounded-xl text-xs space-y-1.5 min-w-0">
+              <div class="flex items-center justify-between gap-2"><h3 class="font-bold text-slate-900">03 · Correo inválido</h3><span class="px-2 py-0.5 rounded-full font-mono font-extrabold bg-amber-100 text-amber-800">400</span></div>
+              <div><span class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Envía</span>
+                <pre class="mt-0.5 bg-slate-900 text-sky-200 rounded-lg p-2 font-mono text-[10.5px] leading-snug whitespace-pre-wrap break-all" style="white-space:pre-wrap;word-break:break-all"><code style="white-space:pre-wrap;word-break:break-all">POST {{baseUrl}}/api/auth/register
+{
+  "email": "laura-sin-arroba",
+  "password": "Clave2026segura"
+}</code></pre></div>
+              <div><span class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Debe responder</span>
+                <pre class="mt-0.5 bg-slate-900 text-emerald-200 rounded-lg p-2 font-mono text-[10.5px] leading-snug whitespace-pre-wrap break-all" style="white-space:pre-wrap;word-break:break-all"><code style="white-space:pre-wrap;word-break:break-all">{ "success": false, "statusCode": 400,
+  "code": "VALIDATION_ERROR",
+  "fieldErrors": { "email": "Debe ser un correo válido de máximo 150 caracteres, sin espacios, tildes ni ñ." } }</code></pre></div>
+              <p class="text-slate-600"><code class="font-mono">isValidEmail</code> responde en menos de 1 ms: el hash ni se calcula.</p>
+            </article>
+            <article class="p-3 bg-white border border-slate-200 rounded-xl text-xs space-y-1.5 min-w-0">
+              <div class="flex items-center justify-between gap-2"><h3 class="font-bold text-slate-900">04 · Contraseña corta</h3><span class="px-2 py-0.5 rounded-full font-mono font-extrabold bg-amber-100 text-amber-800">400</span></div>
+              <div><span class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Envía</span>
+                <pre class="mt-0.5 bg-slate-900 text-sky-200 rounded-lg p-2 font-mono text-[10.5px] leading-snug whitespace-pre-wrap break-all" style="white-space:pre-wrap;word-break:break-all"><code style="white-space:pre-wrap;word-break:break-all">POST {{baseUrl}}/api/auth/register
+{ "email": "corta.s11@example.com", "password": "abc1" }</code></pre></div>
+              <div><span class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Debe responder</span>
+                <pre class="mt-0.5 bg-slate-900 text-emerald-200 rounded-lg p-2 font-mono text-[10.5px] leading-snug whitespace-pre-wrap break-all" style="white-space:pre-wrap;word-break:break-all"><code style="white-space:pre-wrap;word-break:break-all">{ "success": false, "statusCode": 400,
+  "code": "VALIDATION_ERROR",
+  "fieldErrors": { "password": "Debe tener al menos 8 caracteres." } }</code></pre></div>
+              <p class="text-slate-600">Una contraseña corta se adivina por fuerza bruta en segundos, aunque esté hasheada.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: BRUNO · CASOS 05–08 -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: PRUEBAS DE INTEGRACIÓN" data-title="Hito 6: Bruno Casos 05–08">
+        <div class="max-w-6xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-amber-50 text-amber-900 border border-amber-200 rounded-full text-xs font-bold"><i data-lucide="flask-conical" class="w-3.5 h-3.5 text-amber-600"></i><span>Hito 6 · Parte 3 de 3 · Contraseñas límite, rol y operadores</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Bruno Casos 05–08: qué enviar y qué debe responder</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <article class="p-3 bg-white border border-slate-200 rounded-xl text-xs space-y-1.5 min-w-0">
+              <div class="flex items-center justify-between gap-2"><h3 class="font-bold text-slate-900">05 · Contraseña sin números</h3><span class="px-2 py-0.5 rounded-full font-mono font-extrabold bg-amber-100 text-amber-800">400</span></div>
+              <div><span class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Envía</span>
+                <pre class="mt-0.5 bg-slate-900 text-sky-200 rounded-lg p-2 font-mono text-[10.5px] leading-snug whitespace-pre-wrap break-all" style="white-space:pre-wrap;word-break:break-all"><code style="white-space:pre-wrap;word-break:break-all">POST {{baseUrl}}/api/auth/register
+{
+  "email": "letras.s11@example.com",
+  "password": "solamenteletras"
+}</code></pre></div>
+              <div><span class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Debe responder</span>
+                <pre class="mt-0.5 bg-slate-900 text-emerald-200 rounded-lg p-2 font-mono text-[10.5px] leading-snug whitespace-pre-wrap break-all" style="white-space:pre-wrap;word-break:break-all"><code style="white-space:pre-wrap;word-break:break-all">{ "success": false, "statusCode": 400,
+  "code": "VALIDATION_ERROR",
+  "fieldErrors": { "password": "Debe combinar letras y números." } }</code></pre></div>
+              <p class="text-slate-600">Larga no basta: las palabras del diccionario son las primeras que prueba un atacante.</p>
+            </article>
+            <article class="p-3 bg-white border border-slate-200 rounded-xl text-xs space-y-1.5 min-w-0">
+              <div class="flex items-center justify-between gap-2"><h3 class="font-bold text-slate-900">06 · Contraseña de más de 72 bytes</h3><span class="px-2 py-0.5 rounded-full font-mono font-extrabold bg-amber-100 text-amber-800">400</span></div>
+              <div><span class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Envía</span>
+                <pre class="mt-0.5 bg-slate-900 text-sky-200 rounded-lg p-2 font-mono text-[10.5px] leading-snug whitespace-pre-wrap break-all" style="white-space:pre-wrap;word-break:break-all"><code style="white-space:pre-wrap;word-break:break-all">POST {{baseUrl}}/api/auth/register
+{
+  "email": "larga.s11@example.com",
+  "password": "ññññññññññññññññññññññññññññññññññññ1"
+}</code></pre></div>
+              <div><span class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Debe responder</span>
+                <pre class="mt-0.5 bg-slate-900 text-emerald-200 rounded-lg p-2 font-mono text-[10.5px] leading-snug whitespace-pre-wrap break-all" style="white-space:pre-wrap;word-break:break-all"><code style="white-space:pre-wrap;word-break:break-all">{ "success": false, "statusCode": 400,
+  "code": "VALIDATION_ERROR",
+  "fieldErrors": { "password": "Debe ocupar como máximo 72 bytes…" } }</code></pre></div>
+              <p class="text-slate-600">Se mide en <strong>bytes</strong>, no en caracteres: 37 caracteres con ñ ya pasan de 72 bytes.</p>
+            </article>
+            <article class="p-3 bg-white border border-slate-200 rounded-xl text-xs space-y-1.5 min-w-0">
+              <div class="flex items-center justify-between gap-2"><h3 class="font-bold text-slate-900">07 · Intento de registrarse como admin</h3><span class="px-2 py-0.5 rounded-full font-mono font-extrabold bg-emerald-100 text-emerald-800">202</span></div>
+              <div><span class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Envía</span>
+                <pre class="mt-0.5 bg-slate-900 text-sky-200 rounded-lg p-2 font-mono text-[10.5px] leading-snug whitespace-pre-wrap break-all" style="white-space:pre-wrap;word-break:break-all"><code style="white-space:pre-wrap;word-break:break-all">POST {{baseUrl}}/api/auth/register
+{
+  "email": "intruso.s11@example.com",
+  "password": "Clave2026segura",
+  "role": "admin",
+  "is_verified": true
+}</code></pre></div>
+              <div><span class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Debe responder</span>
+                <pre class="mt-0.5 bg-slate-900 text-emerald-200 rounded-lg p-2 font-mono text-[10.5px] leading-snug whitespace-pre-wrap break-all" style="white-space:pre-wrap;word-break:break-all"><code style="white-space:pre-wrap;word-break:break-all">{ "success": true,
+  "message": "…el mismo mensaje de la 01…" }</code></pre></div>
+              <p class="text-slate-600">La API acepta la petición, pero en psql la cuenta queda con <code class="font-mono">role = user</code> y sin verificar.</p>
+            </article>
+            <article class="p-3 bg-white border border-slate-200 rounded-xl text-xs space-y-1.5 min-w-0">
+              <div class="flex items-center justify-between gap-2"><h3 class="font-bold text-slate-900">08 · Objeto en lugar de texto</h3><span class="px-2 py-0.5 rounded-full font-mono font-extrabold bg-amber-100 text-amber-800">400</span></div>
+              <div><span class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Envía</span>
+                <pre class="mt-0.5 bg-slate-900 text-sky-200 rounded-lg p-2 font-mono text-[10.5px] leading-snug whitespace-pre-wrap break-all" style="white-space:pre-wrap;word-break:break-all"><code style="white-space:pre-wrap;word-break:break-all">POST {{baseUrl}}/api/auth/register
+{
+  "email": "operador.s11@example.com",
+  "password": {
+    "$gt": ""
+  }
+}</code></pre></div>
+              <div><span class="text-[10px] font-extrabold uppercase tracking-wide text-slate-500">Debe responder</span>
+                <pre class="mt-0.5 bg-slate-900 text-emerald-200 rounded-lg p-2 font-mono text-[10.5px] leading-snug whitespace-pre-wrap break-all" style="white-space:pre-wrap;word-break:break-all"><code style="white-space:pre-wrap;word-break:break-all">{ "success": false, "statusCode": 400,
+  "code": "VALIDATION_ERROR",
+  "fieldErrors": { "password": "Debe ser un texto." } }</code></pre></div>
+              <p class="text-slate-600">Primero se exige <strong>texto</strong>: un objeto con operadores nunca llega a bcrypt ni a la base de datos.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: COMPROBAR EN PSQL -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: PRUEBAS DE INTEGRACIÓN" data-title="Comprobar en PostgreSQL: Hash, Rol y Token">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold"><i data-lucide="database" class="w-3.5 h-3.5 text-blue-600"></i><span>Verificación en la fuente de verdad · solo psql</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Lo que dice la base de datos, no la API</h2>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+            <div class="space-y-3">
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="terminal" class="w-4 h-4"></i> Ejecute después de la colección · carpeta raíz</strong>
+                <pre><code class="language-bash">psql -U postgres -d adso_auth_db -x -c "SELECT u.email, u.role, u.is_verified, LEFT(u.password_hash, 7) AS hash, t.token_hash, t.expires_at FROM users u JOIN verification_tokens t ON t.user_id = u.id WHERE u.email LIKE '%.s11@example.com';"</code></pre>
+                <p class="text-emerald-950">La respuesta de la API no puede probar nada sobre lo guardado: por eso se comprueba aquí.</p>
+              </div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl text-slate-600 space-y-1">
+                <strong class="text-[#00324D] block">Debe ver exactamente 2 registros (el orden puede variar)</strong>
+                <span class="block"><code class="font-mono">laura.s11@example.com</code> (caso 01; el 02 no creó otra) e <code class="font-mono">intruso.s11@example.com</code> (caso 07).</span>
+              </div>
+            </div>
+            <div class="space-y-3">
+              <div class="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] overflow-x-auto"><pre><code class="language-text">-[ RECORD 1 ]---------------------------------
+email       | intruso.s11@example.com
+role        | user
+is_verified | f
+hash        | $2b$12$
+token_hash  | 64 caracteres hexadecimales
+expires_at  | dentro de 24 horas</code></pre></div>
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+                <div class="p-2.5 bg-white border border-slate-200 rounded-xl"><strong class="text-emerald-700">role = user</strong> <span class="text-slate-600">aunque el body decía <code class="font-mono">admin</code>.</span></div>
+                <div class="p-2.5 bg-white border border-slate-200 rounded-xl"><strong class="text-emerald-700">is_verified = f</strong> <span class="text-slate-600">aunque el body decía <code class="font-mono">true</code>.</span></div>
+                <div class="p-2.5 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D]">hash = $2b$12$</strong> <span class="text-slate-600">bcrypt con coste 12; nunca la contraseña.</span></div>
+                <div class="p-2.5 bg-white border border-slate-200 rounded-xl"><strong class="text-purple-700">token_hash de 64</strong> <span class="text-slate-600">solo el SHA-256 del token, nunca el token.</span></div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: DEMO 429 -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: PRUEBAS DE INTEGRACIÓN" data-title="Demostración del 429 en PowerShell">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-rose-50 text-rose-900 border border-rose-200 rounded-full text-xs font-bold"><i data-lucide="gauge" class="w-3.5 h-3.5 text-rose-600"></i><span>Rate limiting en acción · PowerShell 5.1</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Agote el cupo: 202, 202 y luego 429</h2>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+            <div class="lg:col-span-7 space-y-3">
+              <div class="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] overflow-x-auto"><pre><code class="language-powershell">1..6 | ForEach-Object { try { (Invoke-WebRequest -Uri http://localhost:3000/api/auth/register -Method Post -ContentType 'application/json' -Body ("{""email"":""rl$_.s11@example.com"",""password"":""Clave2026segura""}") -UseBasicParsing).StatusCode } catch { $_.Exception.Response.StatusCode.value__ } }</code></pre></div>
+              <details class="ls-reveal"><summary>Versión equivalente más legible (hashtable y ConvertTo-Json)</summary><div class="ls-reveal__body">
+                <pre><code class="language-powershell">1..6 | ForEach-Object {
+  $body = @{ email = "rl$_.s11@example.com"; password = 'Clave2026segura' } | ConvertTo-Json
+  try { (Invoke-WebRequest -Uri http://localhost:3000/api/auth/register -Method Post -ContentType 'application/json' -Body $body -UseBasicParsing).StatusCode }
+  catch { $_.Exception.Response.StatusCode.value__ }
+}</code></pre>
+                <p>Se construye el JSON desde un objeto y se evitan las comillas dobles duplicadas. Es válida en Windows PowerShell 5.1 y PowerShell 7.</p>
+              </div></details>
+            </div>
+            <div class="lg:col-span-5 space-y-2">
+              <div class="p-3.5 bg-white border border-slate-200 rounded-xl space-y-1.5"><strong class="text-[#00324D] block">Cómo leer la salida</strong>
+                <ul class="list-disc list-inside text-slate-600 space-y-1">
+                  <li>El límite es 10 por IP cada 15 minutos y cuentan <strong>todas</strong> las peticiones.</li>
+                  <li>Con el servidor reiniciado justo antes de Run Collection, Bruno consumió 8: quedan 2.</li>
+                  <li>Salida esperada, una por línea: <code class="font-mono">202 202 429 429 429 429</code>.</li>
+                  <li>¿Salió todo 429? Probó peticiones sueltas sin reiniciar. Reinicie el servidor y use <code class="font-mono">1..12</code>: diez 202 y dos 429.</li>
+                  <li>Las peticiones 429 no llegan al controlador: no hay hash ni escritura.</li>
+                </ul>
+              </div>
+              <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-950"><strong>Sobre las comillas.</strong> Dentro de un texto con comillas dobles, <code class="font-mono">""</code> produce una comilla; <code class="font-mono">$_</code> se sustituye por el número y el <code class="font-mono">.s11@example.com</code> que sigue es texto literal (por eso el correo termina en <code class="font-mono">.s11@example.com</code> y lo borra el reinicio).</div>
+              <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-blue-950"><strong>¿Sin Bruno antes?</strong> Con el servidor recién reiniciado el cupo es 10: use <code class="font-mono">1..12</code> y verá diez 202 y dos 429.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: REPETIR LA COLECCIÓN -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: PRUEBAS DE INTEGRACIÓN" data-title="Repetir la Colección: Reinicio de Datos y de Cupo">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-amber-50 text-amber-900 border border-amber-200 rounded-full text-xs font-bold"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-amber-600"></i><span>Hito 6 · Dos cosas que reiniciar, no una</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Para repetir las pruebas: reinicie la base y el servidor</h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5"></i>database/seeds/99_reset_pruebas_sesion_11.sql</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">CREAR</span>
+            <span class="text-slate-500 font-semibold">En la raíz del proyecto · solo desarrollo</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[420px] overflow-y-auto"><pre><code class="language-sql">-- ==============================================================================
+-- SENA CADPH Garzón · Regional Huila · ADSO
+-- Sesión 11 · Reinicio de las pruebas de registro (SOLO desarrollo)
+-- Archivo: database/seeds/99_reset_pruebas_sesion_11.sql
+-- ==============================================================================
+-- Borra las cuentas que crea la colección Bruno de esta sesión para poder
+-- repetir las pruebas desde cero. Sus tokens se borran solos gracias a
+-- ON DELETE CASCADE de fk_tokens_user (Sesión 06).
+--
+-- Ejecución (psql):  \i database/seeds/99_reset_pruebas_sesion_11.sql
+-- ==============================================================================
+
+DELETE FROM users
+ WHERE email LIKE '%.s11@example.com';
+
+-- Verificación: debe devolver 0
+SELECT COUNT(*) AS cuentas_de_prueba
+  FROM users
+ WHERE email LIKE '%.s11@example.com';</code></pre></div>
+            <div class="lg:col-span-5 space-y-2 text-xs">
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block">1. Reiniciar los datos</strong><span class="text-slate-600">Borra las cuentas <code class="font-mono">*.s11@example.com</code>; sus tokens se borran solos por <code class="font-mono">ON DELETE CASCADE</code> (Sesión 06).</span></div>
+              <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-950"><strong class="block">2. Reiniciar el servidor</strong>El contador del limitador vive en memoria. Cada corrida de Bruno gasta 8 de las 10 peticiones: sin reiniciar, la siguiente da 429. En la Terminal 1: <code class="font-mono">Ctrl+C</code> y <code class="font-mono">npm run dev</code>.</div>
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4"></i> Ejecute · carpeta raíz</strong>
+                <pre><code class="language-bash">psql -U postgres -d adso_auth_db -f database/seeds/99_reset_pruebas_sesion_11.sql</code></pre>
+                <p class="text-emerald-950">Esperado: <code class="font-mono">cuentas_de_prueba</code> con valor <code class="font-mono">0</code>.</p>
+              </div>
+              <div class="p-3 bg-purple-50 border border-purple-200 rounded-xl text-purple-950"><strong>Commit del Hito 6 · carpeta raíz:</strong> <code class="font-mono text-[11px]">git add server/bruno-registro database/seeds/99_reset_pruebas_sesion_11.sql ; git commit -m "test(api): coleccion bruno de registro y reinicio de pruebas" ; git push</code></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: COMANDOS -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: MONTAJE EN AULA & GIT" data-title="Montaje Guiado: Comandos de Consola">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold"><i data-lucide="terminal" class="w-3.5 h-3.5 text-blue-600"></i><span>Bloque 2 · PowerShell en el repositorio personal</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Montaje Guiado: comandos de la sesión</h2>
+          <div class="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto space-y-0.5">
+            <div class="text-slate-400"># Terminal 1 · carpeta server (queda abierta toda la sesión)</div>
+            <div class="text-emerald-300">npm run dev</div>
+            <div class="text-slate-400 pt-2"># Terminal 2 · carpeta server · Hito 1 · Dependencias y cripto</div>
+            <div class="text-emerald-300">npm install bcryptjs@^3.0.2 express-rate-limit@^8.2.1</div>
+            <div class="text-purple-300">git add package.json package-lock.json src/utils/password.js src/utils/tokens.js ; git commit -m "feat(auth): utilidades de hash bcrypt y tokens sha-256"</div>
+            <div class="text-slate-400 pt-2"># Hito 2 · Validadores</div>
+            <div class="text-purple-300">git add src/utils/validators.js ; git commit -m "feat(auth): validadores de correo y contrasena con limite de 72 bytes"</div>
+            <div class="text-slate-400 pt-2"># Hito 3 · Repositorio</div>
+            <div class="text-purple-300">git add src/repositories/UserRepository.js ; git commit -m "feat(users): registro transaccional con on conflict do nothing"</div>
+            <div class="text-slate-400 pt-2"># Hito 4 · Servicio y controlador</div>
+            <div class="text-emerald-300">New-Item -ItemType Directory -Force src/services</div>
+            <div class="text-purple-300">git add src/services src/controllers/authController.js ; git commit -m "feat(auth): servicio y controlador de registro con respuesta generica"</div>
+            <div class="text-slate-400 pt-2"># Hito 5 · Límite, ruta, bandera de rutas dev y app.js</div>
+            <div class="text-purple-300">git add src/config/environment.js .env.example src/middlewares/rateLimiter.js src/routes/authRoutes.js src/app.js ; git commit -m "feat(auth): rate limiting, ruta post register y rutas dev bajo bandera"</div>
+            <div class="text-slate-400 pt-2"># Hito 6 · Pruebas · carpeta raíz</div>
+            <div class="text-purple-300">git add server/bruno-registro database/seeds/99_reset_pruebas_sesion_11.sql ; git commit -m "test(api): coleccion bruno de registro y reinicio de pruebas"</div>
+            <div class="text-purple-300">git push</div>
+          </div>
+          <p class="text-xs text-slate-600">El <code class="font-mono">.env</code> nunca se agrega a Git: <code class="font-mono">.env.example</code> sí, porque no contiene credenciales.</p>
+        </div>
+      </section>
+
+      <!-- SLIDE: VISOR -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="CÓDIGO DE REFERENCIA" data-title="Visor de Archivos de la Sesión">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold"><i data-lucide="code-2" class="w-3.5 h-3.5 text-blue-600"></i><span>Código probado contra PostgreSQL y Bruno</span></div>
+            <button type="button" onclick="window.copyActiveCodeTab()" class="px-3 py-2 min-h-[44px] bg-[#39A900] hover:bg-[#2D8200] text-white rounded-lg text-xs font-bold transition-colors flex items-center space-x-1.5 shadow-2xs self-start sm:self-auto cursor-pointer">
+              <i data-lucide="copy" class="w-3.5 h-3.5" id="icon-copy-tab"></i><span id="text-copy-tab">Copiar Archivo Activo</span>
+            </button>
+          </div>
+          <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Visor de Archivos de la Sesión 11</h2>
+          <div id="code-tabs" class="flex items-center gap-1 border-b border-slate-200 pb-2 text-xs font-mono overflow-x-auto"></div>
+          <div class="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[380px] overflow-y-auto">
+            <pre><code id="active-code-box" class="language-javascript"></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE: RÚBRICA -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 3: EVIDENCIA & SUSTENTACIÓN" data-title="Rúbrica & Sustentación (Live Mod)">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-purple-50 text-purple-900 border border-purple-200 rounded-full text-xs font-bold"><i data-lucide="award" class="w-3.5 h-3.5 text-purple-600"></i><span>Bloque 3 · 40 minutos · Sin IA generativa</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Rúbrica de Sustentación Individual</h2>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+            <div class="p-3 bg-white border border-slate-200 rounded-xl"><span class="text-2xl font-black text-emerald-700">30%</span><span class="block font-bold text-slate-900">Hash y tokens</span><span class="text-slate-600">bcrypt, sal, coste, 72 bytes y SHA-256 del token</span></div>
+            <div class="p-3 bg-white border border-slate-200 rounded-xl"><span class="text-2xl font-black text-[#00324D]">25%</span><span class="block font-bold text-slate-900">Registro seguro</span><span class="text-slate-600">Transacción, 202 genérica, tiempo igual y límite</span></div>
+            <div class="p-3 bg-white border border-slate-200 rounded-xl"><span class="text-2xl font-black text-amber-600">20%</span><span class="block font-bold text-slate-900">Bruno y psql</span><span class="text-slate-600">8 pruebas en verde y comprobación en la base</span></div>
+            <div class="p-3 bg-white border border-slate-200 rounded-xl"><span class="text-2xl font-black text-purple-700">25%</span><span class="block font-bold text-slate-900">Live Mod & Git</span><span class="text-slate-600">6 commits y un cambio en caliente</span></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-white border border-slate-200 rounded-2xl space-y-2">
+              <strong class="text-slate-900 block">3 preguntas de sustentación</strong>
+              <ol class="list-decimal list-inside space-y-1.5 text-slate-700">
+                <li>¿Por qué un correo ya registrado recibe la misma 202 y por qué el servidor también cuida el <strong>tiempo</strong> de respuesta?</li>
+                <li>¿Por qué SHA-256 es suficiente para el token de verificación pero no para una contraseña?</li>
+                <li>¿Qué pasaría con una contraseña de 80 bytes si el validador la cortara en lugar de rechazarla?</li>
+              </ol>
+            </div>
+            <div class="p-4 bg-amber-50 border border-amber-200 rounded-2xl space-y-2">
+              <strong class="text-amber-900 block">Reto práctico (Live Mod en caliente)</strong>
+              <p class="text-amber-950">Suba <code class="font-mono">SALT_ROUNDS</code> a 13 y mida cuánto tarda <code class="font-mono">hashPassword</code> con el comando de validación. Explique por qué los hashes ya guardados con coste 12 siguen funcionando con <code class="font-mono">verifyPassword</code>. Si el hash pasa de 400 ms, suba también <code class="font-mono">MIN_RESPONSE_MS</code> por encima del tiempo medido y explique qué se rompería si no lo hiciera.</p>
+              <p class="text-amber-900 text-[11px]">Bonus: agregue a <code class="font-mono">passwordProblem</code> el rechazo de una lista corta de contraseñas comunes (<code class="font-mono">Password123</code>) y pruébelo con Bruno.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- AUTOEVALUACION:inicio (generado por tools/lessons/quizzes.mjs) -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-title="Autoevaluación rápida" data-block-label="BLOQUE 3 · AUTOEVALUACIÓN">
+        <div class="max-w-4xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center gap-2 px-3 py-1 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-full text-xs font-bold w-fit">
+            <i data-lucide="brain-circuit" class="w-3.5 h-3.5 text-[#39A900]"></i><span>Autoevaluación · 3 preguntas · sin IA ni apuntes</span>
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">¿Qué tanto dominas la Sesión 11?</h2>
+          <p class="text-xs sm:text-sm text-slate-600 max-w-3xl">Responde antes de la sustentación. Cada opción muestra al instante si es correcta y por qué: úsala para detectar qué repasar.</p>
+          <div data-quiz class="grid gap-3">
+          <div data-question data-answer="1" data-explain="Un 409 o una respuesta más rápida permitirían enumerar cuentas. Por eso el hash se calcula siempre, hay un tiempo mínimo de respuesta y el aviso al dueño llegará por correo (Sesión 12).">
+            <p>Un correo ya registrado llama a <code>POST /api/auth/register</code>. ¿Qué responde la API y por qué?</p>
+            <ul><li>409 "el correo ya existe", para avisar al usuario</li><li>La misma 202 que con un correo nuevo, y tardando lo mismo: así nadie averigua qué correos tienen cuenta</li><li>201 con los datos de la cuenta existente</li><li>500 porque la restricción UNIQUE falla</li></ul>
+          </div>
+          <div data-question data-answer="1" data-explain="Con alta entropía un hash rápido basta. Con baja entropía hace falta un hash lento y con sal: bcrypt con coste 12.">
+            <p>¿Por qué SHA-256 sirve para guardar el token de verificación pero no para guardar contraseñas?</p>
+            <ul><li>Porque SHA-256 es un cifrado reversible</li><li>El token tiene 256 bits aleatorios y no se puede adivinar; una contraseña humana sí se adivina, y un hash rápido permite probar miles de millones por segundo</li><li>Porque bcrypt no admite textos largos</li><li>No hay diferencia: ambos usan SHA-256</li></ul>
+          </div>
+          <div data-question data-answer="2" data-explain="bcrypt solo usa los primeros 72 bytes. Se mide con Buffer.byteLength y se rechaza, para no dejar al usuario con una contraseña distinta a la que cree tener.">
+            <p>Una contraseña tiene 37 caracteres, pero 36 son <code>ñ</code>. ¿Qué hace el servidor y por qué?</p>
+            <ul><li>La acepta: tiene menos de 72 caracteres</li><li>La corta en el byte 72 sin avisar</li><li>La rechaza con 400: ocupa 73 bytes en UTF-8 y bcrypt ignoraría en silencio lo que pase de 72</li><li>La guarda en texto plano</li></ul>
+          </div>
+          </div>
+        </div>
+      </section>
+      <!-- AUTOEVALUACION:fin -->
+
+      <!-- SLIDE: CIERRE -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="CIERRE & SIGUIENTE SESIÓN" data-title="Cierre & Puente a la Sesión 12">
+        <div class="max-w-5xl mx-auto w-full space-y-5">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-full text-xs font-bold"><i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-700"></i><span>Cierre de la Sesión 11</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Una cuenta pendiente, un token que aún no sale del servidor</h2>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+            <div class="p-4 bg-white border border-slate-200 rounded-xl"><span class="font-bold text-slate-900 block">Hash</span><p class="text-slate-600">bcrypt con sal propia y coste 12; límite de 72 bytes.</p></div>
+            <div class="p-4 bg-white border border-slate-200 rounded-xl"><span class="font-bold text-slate-900 block">Token</span><p class="text-slate-600">256 bits aleatorios; solo su SHA-256 en la base.</p></div>
+            <div class="p-4 bg-white border border-slate-200 rounded-xl"><span class="font-bold text-slate-900 block">Registro</span><p class="text-slate-600">Transacción, 202 genérica y mismo tiempo de respuesta.</p></div>
+            <div class="p-4 bg-white border border-slate-200 rounded-xl"><span class="font-bold text-slate-900 block">Límite</span><p class="text-slate-600">10 peticiones por IP cada 15 minutos.</p></div>
+          </div>
+          <div class="p-4 bg-blue-50 border border-blue-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <h3 class="text-xs font-bold text-blue-950">Próxima lección: Sesión 12 · Correo transaccional con Resend</h3>
+              <p class="text-[11px] text-blue-800">Hoy el token original no sale del servidor. En la Sesión 12 se enviará por correo con Resend, en un enlace de verificación; al correo ya registrado se le enviará un aviso, y la 202 seguirá siendo idéntica para quien llama a la API.</p>
+            </div>
+            <a href="../../index.html" class="px-4 py-2 min-h-[44px] bg-[#00324D] hover:bg-[#00263A] text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 shadow-2xs shrink-0"><i data-lucide="home" class="w-3.5 h-3.5"></i><span>Portal Central</span></a>
+          </div>
+        </div>
+      </section>
+
+    </div>
+  </main>
+
+  <script src="../../assets/js/presenter.js"></script>
+  <script>
+    // Visor de código: generado desde recursos/ (el mismo código que se probó contra las bases de datos)
+    const codeSnippets = {
+      pass: { lang: 'javascript', code: `// server/src/utils/password.js
+import bcrypt from 'bcryptjs';
+
+// Coste 12 = 2^12 iteraciones (unos cientos de milisegundos por hash, según el equipo).
+// Subirlo en 1 duplica el tiempo: se ajusta según el servidor, nunca por debajo de 12.
+export const SALT_ROUNDS = 12;
+
+// Una "é" puede escribirse como 1 carácter (Windows) o como "e" + tilde (macOS, iOS):
+// se ven iguales pero son bytes distintos. NFC las unifica antes de hashear y de
+// comparar, para que la misma contraseña funcione desde cualquier dispositivo.
+const toNfc = (plainPassword) => plainPassword.normalize('NFC');
+
+/**
+ * Convierte la contraseña en un hash bcrypt de 60 caracteres ($2b$12$...).
+ */
+export async function hashPassword(plainPassword) {
+  return bcrypt.hash(toNfc(plainPassword), SALT_ROUNDS);
+}
+
+/**
+ * Compara una contraseña con un hash guardado (se usa en el login de la Sesión 14).
+ * bcrypt extrae la sal del propio hash y compara en tiempo constante.
+ */
+export async function verifyPassword(plainPassword, passwordHash) {
+  return bcrypt.compare(toNfc(plainPassword), passwordHash);
+}` },
+      tokens: { lang: 'javascript', code: `// server/src/utils/tokens.js
+import { randomBytes, createHash } from 'node:crypto';
+
+// 24 horas: el usuario puede no abrir el correo enseguida.
+// (La recuperación de contraseña usará una vigencia mucho más corta.)
+export const VERIFICATION_TOKEN_TTL_MS = 24 * 60 * 60 * 1000;
+
+/**
+ * SHA-256 en hexadecimal: siempre 64 caracteres (columna token_hash CHAR(64)).
+ * Aquí basta SHA-256 (rápido) porque el token ya es aleatorio de 256 bits:
+ * no se puede adivinar probando, a diferencia de una contraseña humana.
+ */
+export function hashToken(token) {
+  return createHash('sha256').update(token).digest('hex');
+}
+
+/**
+ * Genera un token aleatorio de 32 bytes (256 bits) apto para una URL,
+ * su hash para la base de datos y su fecha de caducidad.
+ */
+export function createVerificationToken() {
+  const token = randomBytes(32).toString('base64url'); // 43 caracteres sin + / =
+  return {
+    token,
+    tokenHash: hashToken(token),
+    expiresAt: new Date(Date.now() + VERIFICATION_TOKEN_TTL_MS)
+  };
+}` },
+      valid: { lang: 'javascript', code: `// server/src/utils/validators.js
+import { AppError } from '../middlewares/errorHandler.js';
+
+// Sesión 11: además de espacios y @, se excluyen los caracteres de control
+// (\\u0000-\\u001F, \\u007F: PostgreSQL rechaza el byte nulo) y < > " (el correo
+// se mostrará dentro de la plantilla HTML del correo de la Sesión 12).
+const EMAIL_REGEX = /^[^\\s@<>"\\u0000-\\u001F\\u007F]+@[^\\s@<>"\\u0000-\\u001F\\u007F]+\\.[^\\s@<>"\\u0000-\\u001F\\u007F]{2,}$/;
+const UUID_REGEX = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
+const OBJECT_ID_REGEX = /^[0-9a-f]{24}$/i;
+
+// Forma única del correo: sin espacios, Unicode NFC (una "é" escrita en macOS y
+// en Windows queda igual) y en minúsculas, como exige chk_users_email_lower.
+export const normalizeEmail = (value) => value.trim().normalize('NFC').toLowerCase();
+
+// Solo caracteres ASCII visibles (del ! al ~). Con ASCII, toLowerCase() de JavaScript
+// y LOWER() de PostgreSQL (chk_users_email_lower) dan siempre el mismo resultado.
+const PRINTABLE_ASCII = /^[\\x21-\\x7E]+$/;
+
+// Texto, máximo 150 caracteres (VARCHAR(150) de la tabla users) y formato de correo.
+// Se mide el correo YA normalizado: es el que se guarda en la base de datos.
+export const isValidEmail = (value) => {
+  if (typeof value !== 'string') return false;
+  const email = normalizeEmail(value);
+  return email.length <= 150 && PRINTABLE_ASCII.test(email) && EMAIL_REGEX.test(email);
+};
+
+// Un id inválido se rechaza con 400 aquí; si llegara a PostgreSQL provocaría el error 22P02 (500)
+export const isUuid = (value) => typeof value === 'string' && UUID_REGEX.test(value);
+
+// ObjectId de MongoDB: exactamente 24 caracteres hexadecimales.
+// (mongoose.isValidObjectId también acepta cualquier texto de 12 caracteres, por eso usamos regex)
+export const isObjectId = (value) => typeof value === 'string' && OBJECT_ID_REGEX.test(value);
+
+/**
+ * Límite de resultados para listados: entero entre 1 y max.
+ * Ningún listado devuelve la colección completa: sin tope, una petición podría traer millones de documentos.
+ */
+export function parseLimit(value, { defaultLimit = 20, max = 50 } = {}) {
+  if (value === undefined) return defaultLimit;
+  const limit = typeof value === 'string' && /^\\d+$/.test(value) ? Number(value) : NaN;
+  if (!Number.isInteger(limit) || limit < 1 || limit > max) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Los datos enviados no son válidos.', {
+      limit: \`Debe ser un número entero entre 1 y \${max}.\`
+    });
+  }
+  return limit;
+}
+
+// Contraseña (Sesión 11). bcrypt solo usa los primeros 72 BYTES: lo que pase de
+// ahí se ignora en silencio. Por eso se mide en bytes UTF-8 (una tilde ocupa 2)
+// y se rechaza lo que exceda, en lugar de cortarlo sin avisar al usuario.
+const PASSWORD_MIN_LENGTH = 8;
+const PASSWORD_MAX_BYTES = 72;
+
+/**
+ * Devuelve el motivo por el que la contraseña no es válida, o null si es válida.
+ */
+export function passwordProblem(value) {
+  if (typeof value !== 'string') return 'Debe ser un texto.';
+  const password = value.normalize('NFC'); // Se mide igual que la hashea password.js
+  if (password.length < PASSWORD_MIN_LENGTH) return \`Debe tener al menos \${PASSWORD_MIN_LENGTH} caracteres.\`;
+  if (Buffer.byteLength(password, 'utf8') > PASSWORD_MAX_BYTES) return \`Debe ocupar como máximo \${PASSWORD_MAX_BYTES} bytes (unos 72 caracteres sin tildes).\`;
+  if (!/[A-Za-zÁÉÍÓÚÜÑáéíóúüñ]/.test(password) || !/\\d/.test(password)) return 'Debe combinar letras y números.';
+  return null;
+}` },
+      repo: { lang: 'javascript', code: `// server/src/repositories/UserRepository.js
+import { pool } from '../config/db.js';
+import { AppError } from '../middlewares/errorHandler.js';
+
+// Código de PostgreSQL para violación de restricción UNIQUE
+const PG_UNIQUE_VIOLATION = '23505';
+
+// El correo se guarda siempre en minúsculas (lo exige chk_users_email_lower de la Sesión 06)
+const normalizeEmail = (email) => email.trim().toLowerCase();
+
+/**
+ * Crea un usuario y devuelve sus datos públicos (incluido el UUID generado por PostgreSQL).
+ * SOLO para la ruta de laboratorio de la Sesión 09: su 409 "ya registrado" revela
+ * qué correos existen. El registro real usa createUserWithVerificationToken.
+ */
+async function createUser({ email, passwordHash, role = 'user' }) {
+  try {
+    const { rows } = await pool.query(
+      \`INSERT INTO users (email, password_hash, role)
+       VALUES ($1, $2, $3)
+       RETURNING id, email, role, is_verified, created_at, updated_at\`,
+      [normalizeEmail(email), passwordHash, role]
+    );
+    return rows[0];
+  } catch (err) {
+    if (err.code === PG_UNIQUE_VIOLATION && err.constraint === 'uq_users_email') {
+      throw new AppError(409, 'EMAIL_ALREADY_EXISTS', 'El correo ya está registrado.');
+    }
+    throw err; // Cualquier otro error lo maneja el errorHandler global (500)
+  }
+}
+
+/**
+ * Registro (Sesión 11): crea el usuario PENDIENTE (is_verified = FALSE) y su token
+ * de verificación en UNA transacción. O se guardan los dos, o ninguno.
+ * Devuelve los datos públicos del usuario, o null si el correo ya estaba registrado.
+ */
+async function createUserWithVerificationToken({ email, passwordHash, tokenHash, expiresAt }) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    // ON CONFLICT DO NOTHING: si el correo ya existe no se lanza error 23505,
+    // simplemente no se inserta nada y RETURNING devuelve 0 filas.
+    // El rol queda en su DEFAULT 'user': ningún dato del cliente decide el rol.
+    const { rows } = await client.query(
+      \`INSERT INTO users (email, password_hash)
+       VALUES ($1, $2)
+       ON CONFLICT (email) DO NOTHING
+       RETURNING id, email, role, is_verified, created_at, updated_at\`,
+      [normalizeEmail(email), passwordHash]
+    );
+
+    if (rows.length === 0) {
+      await client.query('ROLLBACK');
+      client.release(); // Conexión sana: vuelve al pool
+      return null;
+    }
+
+    const user = rows[0];
+    await client.query(
+      \`INSERT INTO verification_tokens (user_id, token_hash, expires_at)
+       VALUES ($1, $2, $3)\`,
+      [user.id, tokenHash, expiresAt]
+    );
+
+    await client.query('COMMIT');
+    client.release();
+    return user;
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {}); // Si falla el token, tampoco queda el usuario
+    // release(err) DESCARTA la conexión en lugar de devolverla al pool:
+    // si quedó rota, la siguiente petición no la recibirá.
+    client.release(err);
+    throw err;
+  }
+}
+
+/**
+ * Busca un usuario por correo. Devuelve null si no existe.
+ */
+async function findByEmail(email) {
+  const { rows } = await pool.query(
+    \`SELECT id, email, role, is_verified, created_at, updated_at
+       FROM users
+      WHERE email = $1
+      LIMIT 1\`,
+    [normalizeEmail(email)]
+  );
+  return rows[0] ?? null;
+}
+
+/**
+ * Busca un usuario por su UUID. Devuelve null si no existe.
+ */
+async function findById(id) {
+  const { rows } = await pool.query(
+    \`SELECT id, email, role, is_verified, created_at, updated_at
+       FROM users
+      WHERE id = $1\`,
+    [id]
+  );
+  return rows[0] ?? null;
+}
+
+/**
+ * Activa la cuenta y elimina sus tokens de verificación en UNA transacción.
+ * Devuelve el usuario activado, o null si no existe o ya estaba verificado.
+ *
+ * ⚠️ Una transacción necesita UN MISMO cliente: pool.query('BEGIN') no sirve,
+ *    porque cada pool.query puede ejecutarse en una conexión distinta del pool.
+ */
+async function verifyUser(id) {
+  const client = await pool.connect();
+  try {
+    await client.query('BEGIN');
+
+    const { rows } = await client.query(
+      \`UPDATE users
+          SET is_verified = TRUE
+        WHERE id = $1 AND is_verified = FALSE
+        RETURNING id, email, role, is_verified, created_at, updated_at\`,
+      [id]
+    );
+
+    if (rows.length === 0) {
+      await client.query('ROLLBACK');
+      return null;
+    }
+
+    // Tokens de un solo uso: al activar la cuenta ya no deben servir más
+    await client.query('DELETE FROM verification_tokens WHERE user_id = $1', [id]);
+
+    await client.query('COMMIT');
+    return rows[0];
+  } catch (err) {
+    await client.query('ROLLBACK').catch(() => {}); // Si falla algo, se deshace TODO
+    throw err;
+  } finally {
+    client.release(); // Devolver SIEMPRE la conexión al pool (si no, el pool se agota)
+  }
+}
+
+export const UserRepository = {
+  createUser,
+  createUserWithVerificationToken,
+  findByEmail,
+  findById,
+  verifyUser
+};` },
+      svc: { lang: 'javascript', code: `// server/src/services/authService.js
+import { setTimeout as sleep } from 'node:timers/promises';
+import { UserRepository } from '../repositories/UserRepository.js';
+import { hashPassword } from '../utils/password.js';
+import { createVerificationToken } from '../utils/tokens.js';
+
+// Duración mínima del registro. Un correo nuevo hace INSERT + INSERT + COMMIT y uno
+// repetido solo un ROLLBACK: unos milisegundos de diferencia que, medidos muchas
+// veces, delatarían qué correos existen. Rellenar hasta un mínimo fijo los iguala.
+// Debe quedar por encima de lo que tarda el hash (unos cientos de ms con coste 12, según el equipo):
+// en un servidor más lento se sube. Si la petición falla (500), no se rellena.
+const MIN_RESPONSE_MS = 400;
+
+/**
+ * Registra una cuenta pendiente de verificación.
+ * No devuelve nada a propósito: el controlador responde igual exista o no el correo.
+ */
+async function registerUser({ email, password }) {
+  const startedAt = performance.now();
+
+  // 1. El hash se calcula SIEMPRE, también si el correo ya existe:
+  //    es el trabajo más costoso y ambas ramas deben hacerlo.
+  const passwordHash = await hashPassword(password);
+
+  // 2. Token de verificación: a la base de datos solo va su hash.
+  //    El token original (propiedad token) se enviará por correo con Resend
+  //    en la Sesión 12; hoy no sale del servidor ni se imprime en ningún log.
+  const { tokenHash, expiresAt } = createVerificationToken();
+
+  // 3. Usuario pendiente + token en una sola transacción.
+  //    Si el correo ya existía, el repositorio devuelve null y no guarda nada.
+  await UserRepository.createUserWithVerificationToken({ email, passwordHash, tokenHash, expiresAt });
+
+  // 4. Ambas ramas terminan, como pronto, a los MIN_RESPONSE_MS
+  const elapsed = performance.now() - startedAt;
+  if (elapsed < MIN_RESPONSE_MS) await sleep(MIN_RESPONSE_MS - elapsed);
+}
+
+export const AuthService = { registerUser };` },
+      ctrl: { lang: 'javascript', code: `// server/src/controllers/authController.js
+import { AuthService } from '../services/authService.js';
+import { AppError } from '../middlewares/errorHandler.js';
+import { isValidEmail, normalizeEmail, passwordProblem } from '../utils/validators.js';
+
+// Mismo mensaje para correo nuevo y correo ya registrado (anti-enumeración):
+// si respondiéramos 409 "ya existe", cualquiera podría comprobar qué correos
+// tienen cuenta en la plataforma.
+const REGISTER_ACCEPTED_MESSAGE =
+  'Si el correo puede registrarse, recibirá un enlace de verificación. Revise su bandeja de entrada.';
+
+// POST /api/auth/register   Body: { "email": "...", "password": "..." }
+export async function register(req, res) {
+  // Solo se leen email y password: un "role": "admin" en el body se ignora
+  const { email, password } = req.body ?? {};
+
+  const fieldErrors = {};
+  if (!isValidEmail(email)) {
+    fieldErrors.email = 'Debe ser un correo válido de máximo 150 caracteres, sin espacios, tildes ni ñ.';
+  }
+  const passwordError = passwordProblem(password);
+  if (passwordError) fieldErrors.password = passwordError;
+
+  if (Object.keys(fieldErrors).length > 0) {
+    throw new AppError(400, 'VALIDATION_ERROR', 'Los datos enviados no son válidos.', fieldErrors);
+  }
+
+  // Se trabaja con el correo normalizado: el mismo que se validó y el que se guardará
+  await AuthService.registerUser({ email: normalizeEmail(email), password });
+
+  // 202 Accepted: la solicitud se aceptó; la cuenta se activa más tarde con el enlace del correo
+  res.status(202).json({ success: true, message: REGISTER_ACCEPTED_MESSAGE });
+}` },
+      limit: { lang: 'javascript', code: `// server/src/middlewares/rateLimiter.js
+import rateLimit from 'express-rate-limit';
+import { buildErrorPayload } from './errorHandler.js';
+
+const FIFTEEN_MINUTES_MS = 15 * 60 * 1000;
+
+export const registerLimiter = rateLimit({
+  windowMs: FIFTEEN_MINUTES_MS,
+  // 10 peticiones por IP cada 15 minutos. Cuentan TODAS, también las rechazadas:
+  // si solo contaran las exitosas, bastaría cortar la conexión antes de la
+  // respuesta para que el intento no se descontara (y el bcrypt sí se ejecutara).
+  limit: 10,
+  // Las IPv6 se agrupan por subred /56 (comportamiento por defecto de la v8):
+  // un atacante con un rango IPv6 no obtiene un contador nuevo por cada dirección.
+  standardHeaders: 'draft-7', // Cabecera RateLimit con el cupo restante
+  legacyHeaders: false,       // Sin las antiguas cabeceras X-RateLimit-*
+  handler: (req, res) => {
+    res.status(429).json(
+      buildErrorPayload(req, 429, 'TOO_MANY_REQUESTS', 'Demasiados intentos. Espere unos minutos e intente de nuevo.')
+    );
+  }
+});` },
+      routes: { lang: 'javascript', code: `// server/src/routes/authRoutes.js
+import { Router } from 'express';
+import { asyncHandler } from '../middlewares/asyncHandler.js';
+import { registerLimiter } from '../middlewares/rateLimiter.js';
+import { register } from '../controllers/authController.js';
+
+const router = Router();
+
+// El limitador va ANTES del controlador: si se agotó el cupo, el bcrypt ni se ejecuta
+router.post('/register', registerLimiter, asyncHandler(register));
+
+export default router;` },
+      env: { lang: 'javascript', code: `// server/src/config/environment.js
+import dotenv from 'dotenv';
+dotenv.config();
+
+// 1. Validación fail-fast: si falta una variable crítica, el servidor NO arranca.
+//    Es mejor fallar al iniciar que fallar en plena petición de un usuario.
+const REQUIRED_VARS = ['PG_HOST', 'PG_DATABASE', 'PG_USER', 'PG_PASSWORD', 'MONGO_URI', 'CLIENT_URL'];
+const missingVars = REQUIRED_VARS.filter((name) => !process.env[name]);
+
+if (missingVars.length > 0) {
+  console.error(\`❌ [ADSO CONFIG] Faltan variables en server/.env: \${missingVars.join(', ')}\`);
+  console.error('   Copie server/.env.example como server/.env y complete los valores.');
+  process.exit(1);
+}
+
+// 2. Conversión segura de texto a número (process.env siempre entrega strings)
+const toInt = (value, fallback) => {
+  const parsed = Number.parseInt(value ?? '', 10);
+  return Number.isNaN(parsed) ? fallback : parsed;
+};
+
+const nodeEnv = process.env.NODE_ENV || 'development';
+
+// 3. Objeto de configuración único e inmutable para toda la aplicación
+export const config = Object.freeze({
+  port: toInt(process.env.PORT, 3000),
+  nodeEnv,
+  isProduction: nodeEnv === 'production',
+
+  // Sesión 11: las rutas /api/dev/* (sin autenticación) solo existen si se piden
+  // EXPLÍCITAMENTE: NODE_ENV=development escrito en .env (no el valor por defecto)
+  // y ENABLE_DEV_ROUTES=true. Si falta cualquiera de las dos, quedan apagadas.
+  enableDevRoutes: process.env.NODE_ENV === 'development' && process.env.ENABLE_DEV_ROUTES === 'true',
+
+  // Único origen autorizado por CORS (el frontend React de la Semana 4)
+  clientUrl: process.env.CLIENT_URL,
+
+  // PostgreSQL Pool Config
+  postgres: {
+    host: process.env.PG_HOST,
+    port: toInt(process.env.PG_PORT, 5432),
+    database: process.env.PG_DATABASE,
+    user: process.env.PG_USER,
+    password: process.env.PG_PASSWORD,
+    max: toInt(process.env.PG_MAX_POOL, 10),                 // Máximo de conexiones físicas abiertas
+    idleTimeoutMillis: toInt(process.env.PG_IDLE_TIMEOUT, 30000), // Cierra conexiones ociosas tras 30 s
+    connectionTimeoutMillis: 5000,                           // No esperar eternamente por una conexión libre
+    statement_timeout: 5000,                                 // Ninguna consulta puede tardar más de 5 s
+    idle_in_transaction_session_timeout: 10000               // Sesión 11: una transacción abierta y ociosa se corta a los 10 s
+  },
+
+  // MongoDB Atlas Config
+  mongo: {
+    uri: process.env.MONGO_URI
+  }
+});` },
+      app: { lang: 'javascript', code: `// server/src/app.js
+import express from 'express';
+import cors from 'cors';
+import morgan from 'morgan';
+import { config } from './config/environment.js';
+import healthRoutes from './routes/healthRoutes.js';
+import contentRoutes from './routes/contentRoutes.js';
+import authRoutes from './routes/authRoutes.js';
+import devUserRoutes from './routes/devUserRoutes.js';
+import devContentRoutes from './routes/devContentRoutes.js';
+import { notFoundHandler, errorHandler } from './middlewares/errorHandler.js';
+
+const app = express();
+
+// 0. No anunciar la tecnología del servidor (cabecera X-Powered-By: Express)
+app.disable('x-powered-by');
+
+// 1. Middlewares Globales de Infraestructura
+app.use(cors({
+  origin: config.clientUrl,
+  credentials: true,
+  methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE']
+}));
+
+app.use(express.json({ limit: '100kb' }));
+app.use(morgan(config.isProduction ? 'combined' : 'dev'));
+
+// 2. Montaje de Enrutadores Modulares
+app.use('/api/health', healthRoutes);
+app.use('/api/content', contentRoutes); // Público: alimenta la Landing Page
+app.use('/api/auth', authRoutes);       // Sesión 11: registro (login y logout llegan en S14-S15)
+
+// Rutas de laboratorio (Sesiones 09 y 10): NO tienen autenticación. Desde la
+// Sesión 11 se montan solo si se activan a propósito (ENABLE_DEV_ROUTES=true en
+// desarrollo): expuestas en internet revelarían qué correos están registrados y
+// permitirían verificar cuentas sin el enlace del correo.
+if (config.enableDevRoutes) {
+  app.use('/api/dev/users', devUserRoutes);
+  app.use('/api/dev/content', devContentRoutes);
+}
+
+// Ruta raíz informativa
+app.get('/', (req, res) => {
+  res.json({
+    message: '🚀 API RESTful Políglota ADSO - SENA CADPH',
+    version: '1.0.0',
+    health_check: '/api/health'
+  });
+});
+
+// 3. Ruta no encontrada (404) y 4. Manejador global de errores (SIEMPRE al final)
+app.use(notFoundHandler);
+app.use(errorHandler);
+
+export default app;` },
+      pkg: { lang: 'javascript', code: `// server/package.json
+{
+  "name": "adso-polyglot-backend",
+  "version": "1.0.0",
+  "description": "Backend API REST con persistencia políglota PostgreSQL y MongoDB Atlas - SENA ADSO CADPH",
+  "type": "module",
+  "main": "src/server.js",
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js"
+  },
+  "keywords": [
+    "sena",
+    "adso",
+    "express",
+    "postgresql",
+    "mongodb",
+    "polyglot"
+  ],
+  "author": "Aprendiz ADSO - CADPH Garzón",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "express-rate-limit": "^8.2.1",
+    "mongoose": "^8.7.0",
+    "morgan": "^1.10.0",
+    "pg": "^8.13.0"
+  }
+}` },
+      envex: { lang: 'bash', code: `// server/.env.example
+# =============================================================================
+# SENA CADPH Garzón · Regional Huila - ADSO Desarrollo Web Full Stack MERN
+# Plantilla de Variables de Entorno (NO incluir credenciales reales aquí)
+# Copie este archivo como server/.env y complete sus valores.
+# server/.env NUNCA se sube a GitHub (está en .gitignore).
+# =============================================================================
+
+# Servidor Express
+PORT=3000
+NODE_ENV=development
+
+# Rutas de laboratorio /api/dev/* (Sesiones 09-10, sin autenticación).
+# Solo funcionan con NODE_ENV=development. true SOLO en su computador:
+# en un servidor desplegado no copie esta línea.
+ENABLE_DEV_ROUTES=true
+
+# Origen autorizado por CORS (frontend Vite + React de la Semana 4)
+CLIENT_URL=http://localhost:5173
+
+# Base de Datos Relacional (PostgreSQL - Sesión 06: creada como adso_auth_db)
+PG_HOST=localhost
+PG_PORT=5432
+PG_DATABASE=adso_auth_db
+PG_USER=postgres
+PG_PASSWORD=<tu_contraseña_local>
+PG_MAX_POOL=10
+PG_IDLE_TIMEOUT=30000
+
+# Base de Datos Documental NoSQL (MongoDB Atlas - Sesión 07)
+MONGO_URI=mongodb+srv://<usuario>:<contraseña>@<cluster>.mongodb.net/adso_polyglot_db?retryWrites=true&w=majority` },
+      reset: { lang: 'sql', code: `-- ==============================================================================
+-- SENA CADPH Garzón · Regional Huila · ADSO
+-- Sesión 11 · Reinicio de las pruebas de registro (SOLO desarrollo)
+-- Archivo: database/seeds/99_reset_pruebas_sesion_11.sql
+-- ==============================================================================
+-- Borra las cuentas que crea la colección Bruno de esta sesión para poder
+-- repetir las pruebas desde cero. Sus tokens se borran solos gracias a
+-- ON DELETE CASCADE de fk_tokens_user (Sesión 06).
+--
+-- Ejecución (psql):  \\i database/seeds/99_reset_pruebas_sesion_11.sql
+-- ==============================================================================
+
+DELETE FROM users
+ WHERE email LIKE '%.s11@example.com';
+
+-- Verificación: debe devolver 0
+SELECT COUNT(*) AS cuentas_de_prueba
+  FROM users
+ WHERE email LIKE '%.s11@example.com';` }
+    };
+    const codeTabs = [{"key":"pass","label":"password.js"},{"key":"tokens","label":"tokens.js"},{"key":"valid","label":"validators.js"},{"key":"repo","label":"UserRepository.js"},{"key":"svc","label":"authService.js"},{"key":"ctrl","label":"authController.js"},{"key":"limit","label":"rateLimiter.js"},{"key":"routes","label":"authRoutes.js"},{"key":"env","label":"environment.js"},{"key":"app","label":"app.js"},{"key":"pkg","label":"package.json"},{"key":"envex","label":".env.example"},{"key":"reset","label":"99_reset_pruebas_sesion_11.sql"}];
+    let activeTabKey = 'pass';
+
+    const TAB_ACTIVE = 'px-3 py-2 min-h-[44px] bg-slate-900 text-emerald-300 rounded-lg border border-slate-700 cursor-pointer font-bold shrink-0';
+    const TAB_IDLE = 'px-3 py-2 min-h-[44px] bg-white text-slate-700 hover:bg-slate-100 rounded-lg border border-slate-200 cursor-pointer transition-colors shrink-0';
+
+    function renderCodeTabs() {
+      const container = document.getElementById('code-tabs');
+      if (!container) return;
+      container.setAttribute('role', 'tablist');
+      codeTabs.forEach(({ key, label }) => {
+        const btn = document.createElement('button');
+        btn.id = 'tab-btn-' + key;
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', 'false');
+        btn.textContent = label;
+        btn.className = TAB_IDLE;
+        btn.addEventListener('click', () => window.viewCodeTab(key));
+        container.appendChild(btn);
+      });
+    }
+
+    window.viewCodeTab = function (tabKey) {
+      const snippet = codeSnippets[tabKey];
+      const codeBox = document.getElementById('active-code-box');
+      if (!snippet || !codeBox) return;
+      activeTabKey = tabKey;
+      codeTabs.forEach(({ key }) => {
+        const btn = document.getElementById('tab-btn-' + key);
+        if (btn) {
+          btn.className = key === tabKey ? TAB_ACTIVE : TAB_IDLE;
+          btn.setAttribute('aria-selected', String(key === tabKey));
+        }
+      });
+      codeBox.className = 'language-' + snippet.lang;
+      codeBox.textContent = snippet.code;
+      if (window.Prism && typeof window.Prism.highlightElement === 'function') {
+        window.Prism.highlightElement(codeBox);
+      }
+    };
+
+    window.copyActiveCodeTab = function () {
+      const snippet = codeSnippets[activeTabKey];
+      if (!snippet || !navigator.clipboard) return;
+      navigator.clipboard.writeText(snippet.code).then(() => {
+        const btnText = document.getElementById('text-copy-tab');
+        if (!btnText) return;
+        btnText.textContent = '¡Archivo Copiado!';
+        setTimeout(() => { btnText.textContent = 'Copiar Archivo Activo'; }, 2200);
+      }).catch(() => {
+        window.presenter?.toast?.('No se pudo copiar al portapapeles.');
+      });
+    };
+
+    document.addEventListener('DOMContentLoaded', () => {
+      renderCodeTabs();
+      window.viewCodeTab('pass');
+    });
+  </script>
+</body>
+</html>

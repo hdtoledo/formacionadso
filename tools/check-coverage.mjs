@@ -11,7 +11,25 @@ const W2 = 'semana-02-arquitectura-persistencia';
 const S08 = `${W2}/dia-08-backend-express-arquitectura/recursos/server`;
 const S09 = `${W2}/dia-09-repositorio-usuarios-sqli/recursos/server`;
 const S10 = `${W2}/dia-10-mongoose-crud-contenidos/recursos/server`;
+const W3 = 'semana-03-seguridad-autenticacion/dia-11-bcrypt-registro-seguro';
+const S11 = `${W3}/recursos/server`;
 const SETS = {
+  s11: {
+    page: `${W3}/index.html`,
+    files: [
+      ...['src/utils/password.js', 'src/utils/tokens.js', 'src/middlewares/rateLimiter.js', 'src/services/authService.js',
+        'src/controllers/authController.js', 'src/routes/authRoutes.js',
+        'bruno-registro/07 - Intento de Registrarse como Admin (202 Accepted).bru']
+        .map((f) => `${S11}/${f}`),
+      `${W3}/recursos/database/seeds/99_reset_pruebas_sesion_11.sql`,
+      { file: `${S11}/src/repositories/UserRepository.js`, base: `${S09}/src/repositories/UserRepository.js` },
+      { file: `${S11}/src/utils/validators.js`, base: `${S10}/src/utils/validators.js` },
+      { file: `${S11}/src/app.js`, base: `${S10}/src/app.js` },
+      { file: `${S11}/src/config/environment.js`, base: `${S08}/src/config/environment.js` },
+      { file: `${S11}/.env.example`, base: `${S08}/.env.example` },
+      { file: `${S11}/package.json`, base: `${S08}/package.json` }
+    ]
+  },
   s10: {
     page: `${W2}/dia-10-mongoose-crud-contenidos/index.html`,
     files: [
