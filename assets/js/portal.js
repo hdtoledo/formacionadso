@@ -422,14 +422,20 @@
     icons();
   }
 
-  window.filtrarPorTema = function (tema) {
+  // Única fuente del estado visual y accesible de los chips de filtro
+  const CHIP_BASE = 'chip-filter inline-flex items-center gap-1.5 px-3 py-1 min-h-[44px] rounded-full text-xs transition-colors shrink-0 focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#00324D]';
+  const CHIP_ON = `${CHIP_BASE} font-extrabold bg-[#00324D] text-white shadow-xs`;
+  const CHIP_OFF = `${CHIP_BASE} font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/80`;
+  function paintChips(tema) {
     $$('.chip-filter').forEach((btn) => {
       const on = btn.getAttribute('data-tema') === tema;
-      btn.className = on
-        ? 'chip-filter px-3 py-1 rounded-full text-xs font-extrabold bg-[#00324D] text-white shadow-xs transition-colors shrink-0'
-        : 'chip-filter px-3 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/80 transition-colors shrink-0';
+      btn.className = on ? CHIP_ON : CHIP_OFF;
       btn.setAttribute('aria-pressed', String(on));
     });
+  }
+
+  window.filtrarPorTema = function (tema) {
+    paintChips(tema);
     if (!tema) { window.limpiarBusqueda(); return; }
     input().value = tema;
     runSearch();
@@ -440,12 +446,7 @@
     $('#btn-limpiar-busqueda')?.classList.add('hidden');
     $('#panel-resultados-busqueda')?.classList.add('hidden');
     $('#barra-semanas-nav')?.classList.remove('hidden');
-    $$('.chip-filter').forEach((btn) => {
-      const on = btn.getAttribute('data-tema') === '';
-      btn.className = on
-        ? 'chip-filter px-3 py-1 rounded-full text-xs font-extrabold bg-[#00324D] text-white shadow-xs transition-colors shrink-0'
-        : 'chip-filter px-3 py-1 rounded-full text-xs font-bold bg-slate-100 hover:bg-slate-200 text-slate-700 border border-slate-200/80 transition-colors shrink-0';
-    });
+    paintChips('');
     if (restoreWeek) window.cambiarSemana(activeWeek);
   };
 
@@ -491,8 +492,17 @@
   }
 
   // Inicio ---------------------------------------------------------------------
+  // Contador del portal derivado del catálogo (evita desincronizarlo a mano)
+  function renderReadyCount() {
+    const host = $('#lessons-ready-count');
+    if (!host) return;
+    const extras = LESSONS.length - sessions.length;
+    host.textContent = `${LESSONS.length} lecciones listas (${sessions.length} sesiones + ${extras} ${extras === 1 ? 'extra' : 'extras'})`;
+  }
+
   function init() {
     renderDates();
+    renderReadyCount();
     renderLauncher();
     renderHeroActions();
     renderStatus();
