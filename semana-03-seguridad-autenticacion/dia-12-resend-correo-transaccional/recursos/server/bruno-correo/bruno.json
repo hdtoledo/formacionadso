@@ -1,0 +1,9 @@
+{
+  "version": "1",
+  "name": "ADSO Backend - Sesión 12 Correo con Resend",
+  "type": "collection",
+  "ignore": [
+    "node_modules",
+    ".git"
+  ]
+}

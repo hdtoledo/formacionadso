@@ -1,0 +1,37 @@
+{
+  "name": "adso-polyglot-backend",
+  "version": "1.0.0",
+  "description": "Backend API REST con persistencia políglota PostgreSQL y MongoDB Atlas - SENA ADSO CADPH",
+  "type": "module",
+  "main": "src/server.js",
+  "engines": {
+    "node": ">=20"
+  },
+  "scripts": {
+    "start": "node src/server.js",
+    "dev": "node --watch src/server.js",
+    "mail:test": "node scripts/send-test-email.js",
+    "mail:preview": "node scripts/preview-emails.js"
+  },
+  "keywords": [
+    "sena",
+    "adso",
+    "express",
+    "postgresql",
+    "mongodb",
+    "polyglot"
+  ],
+  "author": "Aprendiz ADSO - CADPH Garzón",
+  "license": "ISC",
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^16.4.5",
+    "express": "^4.21.0",
+    "express-rate-limit": "^8.2.1",
+    "mongoose": "^8.7.0",
+    "morgan": "^1.10.0",
+    "pg": "^8.13.0",
+    "resend": "^6.41.0"
+  }
+}

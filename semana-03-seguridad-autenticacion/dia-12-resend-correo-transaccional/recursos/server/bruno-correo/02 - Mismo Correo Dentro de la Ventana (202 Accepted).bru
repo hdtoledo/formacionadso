@@ -1,0 +1,36 @@
+meta {
+  name: 02 - Mismo Correo Dentro de la Ventana (202 Accepted)
+  type: http
+  seq: 2
+}
+
+post {
+  url: {{baseUrl}}/api/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "delivered+laura.s12@resend.dev",
+    "password": "OtraClave2026"
+  }
+}
+
+tests {
+  test("Mismo Correo Dentro de la Ventana (202 Accepted)", function () {
+    expect(res.status).to.equal(202);
+    expect(res.body.message).to.equal(bru.getVar("registerMessage"));
+  });
+}
+
+docs {
+  Envía: el mismo correo de la 01 con otra contraseña, antes de que pasen 60 segundos.
+  Debe responder: exactamente la misma 202 de la 01.
+  En la consola: NO aparece un segundo "[mail] …". En psql: sigue 1 solo token, el mismo de la 01, y la contraseña no cambió.
+  Demuestra: el límite por destinatario. Sin él, alguien podría llenar de correos la bandeja de otra persona cambiando de IP.
+}

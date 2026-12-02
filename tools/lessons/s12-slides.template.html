@@ -1,0 +1,966 @@
+      <!-- SLIDE 01: PORTADA -->
+      <section class="slide-item flex flex-col justify-center py-6" data-block-label="PORTADA DE LECCIÓN" data-title="Portada Institucional">
+        <div class="max-w-5xl mx-auto w-full space-y-6">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-50 border border-emerald-200 rounded-full text-xs font-bold text-emerald-900">
+            <i data-lucide="mail" class="w-3.5 h-3.5 text-emerald-700" aria-hidden="true"></i>
+            <span>Semana 3 · Seguridad & Autenticación · Sesión 12</span>
+          </div>
+          <div class="space-y-3">
+            <h1 class="text-3xl sm:text-5xl font-extrabold text-slate-900 tracking-tight leading-tight">
+              Correo Transaccional con Resend: <br class="hidden sm:inline">
+              <span class="text-transparent bg-clip-text bg-gradient-to-r from-[#00324D] via-emerald-700 to-[#39A900]">el token sale del servidor sin delatar cuentas</span>
+            </h1>
+            <p class="text-base sm:text-lg text-slate-600 leading-relaxed max-w-4xl">
+              Entendemos cómo viaja un correo en internet (SMTP, SPF, DKIM y DMARC) y conectamos <code class="font-mono font-bold text-[#00324D]">POST /api/auth/register</code> con el SDK de <strong>Resend</strong>: plantillas HTML responsivas, claves de idempotencia, enfriamiento por destinatario y envío <strong>en segundo plano</strong> que mantiene intacta la 202 anti-enumeración.
+            </p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
+            <div class="p-3 bg-white rounded-xl border border-slate-200 shadow-2xs space-y-1">
+              <div class="flex items-center space-x-1.5 text-xs font-bold text-[#00324D]"><i data-lucide="send" class="w-4 h-4 text-emerald-700" aria-hidden="true"></i><span>SDK de Resend</span></div>
+              <p class="text-[11px] text-slate-600">API HTTPS, idempotencia y timeout</p>
+            </div>
+            <div class="p-3 bg-white rounded-xl border border-slate-200 shadow-2xs space-y-1">
+              <div class="flex items-center space-x-1.5 text-xs font-bold text-[#00324D]"><i data-lucide="shield-check" class="w-4 h-4 text-blue-700" aria-hidden="true"></i><span>SPF · DKIM · DMARC</span></div>
+              <p class="text-[11px] text-slate-600">2 laboratorios interactivos</p>
+            </div>
+            <div class="p-3 bg-white rounded-xl border border-slate-200 shadow-2xs space-y-1">
+              <div class="flex items-center space-x-1.5 text-xs font-bold text-[#00324D]"><i data-lucide="eye-off" class="w-4 h-4 text-rose-700" aria-hidden="true"></i><span>En segundo plano</span></div>
+              <p class="text-[11px] text-slate-600">Fuera de la transacción y sin PII</p>
+            </div>
+            <div class="p-3 bg-white rounded-xl border border-slate-200 shadow-2xs space-y-1">
+              <div class="flex items-center space-x-1.5 text-xs font-bold text-[#00324D]"><i data-lucide="git-commit" class="w-4 h-4 text-purple-700" aria-hidden="true"></i><span>6 Commits Atómicos</span></div>
+              <p class="text-[11px] text-slate-600">Con colección Bruno de 4 casos</p>
+            </div>
+          </div>
+          <div class="flex flex-wrap items-center gap-4 text-xs font-medium text-slate-600 pt-2 border-t border-slate-200">
+            <span class="flex items-center gap-1.5"><i data-lucide="calendar" class="w-4 h-4 text-emerald-700" aria-hidden="true"></i> Semana 3 · Día 12</span>
+            <span class="flex items-center gap-1.5"><i data-lucide="clock" class="w-4 h-4 text-blue-700" aria-hidden="true"></i> 4 Horas Presenciales</span>
+            <span class="flex items-center gap-1.5"><i data-lucide="map-pin" class="w-4 h-4 text-rose-700" aria-hidden="true"></i> Ambiente 3 · CADPH Garzón</span>
+            <span class="flex items-center gap-1.5"><i data-lucide="user-check" class="w-4 h-4 text-purple-700" aria-hidden="true"></i> Instructor Líder ADSO</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 02: OBJETIVOS -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="OBJETIVOS & COMPETENCIAS" data-title="Objetivos & Competencias">
+        <div class="max-w-5xl mx-auto w-full space-y-5">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-slate-100 rounded-full text-xs font-bold text-slate-700"><i data-lucide="target" class="w-3.5 h-3.5 text-emerald-700" aria-hidden="true"></i><span>Resultados de Aprendizaje & Criterios de Evaluación</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Al terminar la sesión, el aprendiz…</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 pt-2">
+            <div class="p-5 bg-white rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+              <div class="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center"><i data-lucide="globe" class="w-5 h-5" aria-hidden="true"></i></div>
+              <h3 class="text-base font-bold text-slate-900">1. Explica la entregabilidad</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Distingue correo transaccional de marketing, justifica el uso de un proveedor por API frente a SMTP propio y explica el papel de <strong>SPF</strong>, <strong>DKIM</strong> y <strong>DMARC</strong>.</p>
+            </div>
+            <div class="p-5 bg-white rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+              <div class="w-10 h-10 rounded-xl bg-blue-50 text-blue-700 flex items-center justify-center"><i data-lucide="mail" class="w-5 h-5" aria-hidden="true"></i></div>
+              <h3 class="text-base font-bold text-slate-900">2. Construye el servicio</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Implementa <code class="font-mono">emailTemplates.js</code> (HTML con tablas + texto plano + escape) y <code class="font-mono">emailService.js</code> con idempotencia, timeout y reintento selectivo.</p>
+            </div>
+            <div class="p-5 bg-white rounded-2xl border border-slate-200 shadow-2xs space-y-3">
+              <div class="w-10 h-10 rounded-xl bg-rose-50 text-rose-700 flex items-center justify-center"><i data-lucide="shield-check" class="w-5 h-5" aria-hidden="true"></i></div>
+              <h3 class="text-base font-bold text-slate-900">3. Protege registro y bandeja</h3>
+              <p class="text-xs text-slate-600 leading-relaxed">Dispara el correo <strong>fuera de la transacción</strong> y en segundo plano, aplica enfriamiento por destinatario y conserva la 202 anti-enumeración.</p>
+            </div>
+          </div>
+          <div class="p-4 bg-emerald-50/70 border border-emerald-200 rounded-xl text-xs text-slate-700 flex items-start gap-3">
+            <i data-lucide="info" class="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" aria-hidden="true"></i>
+            <div><strong class="text-emerald-950">Criterio de evaluación:</strong> el aprendiz envía un correo de prueba con <code class="font-mono">npm run mail:test</code>, ejecuta la colección Bruno de 4 casos en verde, verifica el estado <code class="font-mono">Delivered</code> en el panel de Resend y justifica por qué un correo repetido no satura la bandeja.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 03: HOJA DE RUTA -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="HOJA DE RUTA DEL MONTAJE" data-title="Hoja de Ruta del Montaje">
+        <div class="max-w-5xl mx-auto w-full space-y-5">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold"><i data-lucide="map" class="w-3.5 h-3.5 text-blue-700" aria-hidden="true"></i><span>Antes de la teoría · Lo que vamos a construir hoy</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Hoja de Ruta: del registro en PostgreSQL a la bandeja</h2>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-xs overflow-x-auto leading-snug">mi-proyecto-adso/
+├── database/seeds/
+│   └── <span class="text-emerald-400 font-bold">99_reset_pruebas_sesion_12.sql</span> <span class="text-slate-400"># HITO 6</span>
+└── server/
+    ├── <span class="text-amber-300 font-bold">package.json</span>                <span class="text-slate-400"># HITO 1 · + resend, scripts</span>
+    ├── <span class="text-amber-300 font-bold">.env.example</span>                <span class="text-slate-400"># HITO 1 · + RESEND_API_KEY, MAIL_FROM</span>
+    ├── <span class="text-emerald-400 font-bold">bruno-correo/</span>               <span class="text-slate-400"># HITO 6 · 4 peticiones</span>
+    ├── scripts/                    <span class="text-slate-400"># carpeta nueva</span>
+    │   ├── <span class="text-emerald-400 font-bold">send-test-email.js</span>     <span class="text-slate-400"># HITO 1</span>
+    │   └── <span class="text-emerald-400 font-bold">preview-emails.js</span>      <span class="text-slate-400"># HITO 2</span>
+    └── src/
+        ├── config/
+        │   └── <span class="text-amber-300 font-bold">environment.js</span>       <span class="text-slate-400"># HITO 1 · MODIFICAR</span>
+        ├── repositories/
+        │   └── <span class="text-amber-300 font-bold">UserRepository.js</span>     <span class="text-slate-400"># HITO 4 · MODIFICAR</span>
+        ├── services/
+        │   ├── <span class="text-emerald-400 font-bold">emailService.js</span>      <span class="text-slate-400"># HITO 3</span>
+        │   └── <span class="text-amber-300 font-bold">authService.js</span>       <span class="text-slate-400"># HITO 5 · MODIFICAR</span>
+        └── utils/
+            ├── <span class="text-emerald-400 font-bold">emailTemplates.js</span>    <span class="text-slate-400"># HITO 2</span>
+            └── <span class="text-emerald-400 font-bold">cooldown.js</span>          <span class="text-slate-400"># HITO 4</span>
+<span class="text-slate-400">Verde = CREAR · Ámbar = MODIFICAR · el resto sigue igual desde S11</span></div>
+            <div class="space-y-3 text-xs">
+              <div class="p-3.5 bg-white border border-slate-200 rounded-xl space-y-1"><span class="font-bold text-[#00324D] block">¿Qué recibe de la Sesión 11?</span><p class="text-slate-600"><code class="font-mono">POST /api/auth/register</code> funcionando con bcrypt coste 12, <code class="font-mono">createVerificationToken()</code>, respuesta 202 genérica y <code class="font-mono">registerLimiter</code>.</p></div>
+              <div class="p-3.5 bg-white border border-slate-200 rounded-xl space-y-1"><span class="font-bold text-emerald-700 block">¿Qué entrega a la Sesión 13?</span><p class="text-slate-600">El enlace <code class="font-mono">&lt;CLIENT_URL&gt;/verify-email?token=...</code> ya sale en un correo real. La activación de la cuenta (recibir ese token) se aborda en la sesión siguiente; allí se decide cómo se verifica.</p></div>
+              <div class="p-3.5 bg-amber-50 border border-amber-200 rounded-xl space-y-1"><span class="font-bold text-amber-900 block">Lo que NO cambia hoy</span><p class="text-amber-950">No se toca <code class="font-mono">authController.js</code>, <code class="font-mono">authRoutes.js</code> ni <code class="font-mono">app.js</code>. La API mantiene exactamente la misma respuesta 202 para cualquier registro válido.</p></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 04: LOS 6 HITOS -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="HOJA DE RUTA DEL MONTAJE" data-title="Los 6 Commits Atómicos">
+        <div class="max-w-5xl mx-auto w-full space-y-5">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-purple-50 text-purple-900 border border-purple-200 rounded-full text-xs font-bold"><i data-lucide="check-square" class="w-3.5 h-3.5 text-purple-700" aria-hidden="true"></i><span>Conventional Commits v1.0.0 · Trazabilidad en GitHub</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Los 6 Hitos Atómicos de la Sesión</h2>
+          <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-3 text-xs">
+            <div class="p-4 bg-white border border-slate-200 rounded-xl space-y-2"><span class="font-mono font-bold text-emerald-700">Hito 1 · SDK y primer correo</span><div class="font-mono text-slate-800 text-[11px]">feat(mail): configuracion de resend y script de primer correo</div></div>
+            <div class="p-4 bg-white border border-slate-200 rounded-xl space-y-2"><span class="font-mono font-bold text-blue-700">Hito 2 · Plantillas y vista previa</span><div class="font-mono text-slate-800 text-[11px]">feat(mail): plantillas html responsivas y vista previa local</div></div>
+            <div class="p-4 bg-white border border-slate-200 rounded-xl space-y-2"><span class="font-mono font-bold text-[#00324D]">Hito 3 · Servicio de correo</span><div class="font-mono text-slate-800 text-[11px]">feat(mail): servicio resend con idempotencia, timeout y reintento</div></div>
+            <div class="p-4 bg-white border border-slate-200 rounded-xl space-y-2"><span class="font-mono font-bold text-rose-700">Hito 4 · Cooldown y repositorio</span><div class="font-mono text-slate-800 text-[11px]">feat(users): enfriamiento por destinatario y registerPendingUser</div></div>
+            <div class="p-4 bg-white border border-slate-200 rounded-xl space-y-2"><span class="font-mono font-bold text-amber-700">Hito 5 · Envío en segundo plano</span><div class="font-mono text-slate-800 text-[11px]">feat(auth): envio de verificacion y aviso en segundo plano</div></div>
+            <div class="p-4 bg-white border border-slate-200 rounded-xl space-y-2"><span class="font-mono font-bold text-purple-700">Hito 6 · Pruebas</span><div class="font-mono text-slate-800 text-[11px]">test(api): coleccion bruno de correo y reinicio de pruebas</div></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 05: PREPARACIÓN -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="PREPARACIÓN DEL MONTAJE" data-title="Antes de Empezar: Cuenta Resend, Node 20 y S11 Lista">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold">
+            <i data-lucide="clipboard-check" class="w-3.5 h-3.5 text-blue-700" aria-hidden="true"></i><span>Preparación · 5 minutos · Nada se escribe hasta comprobar esto</span>
+          </div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Antes de empezar: Node 20+, Sesión 11 y cuenta Resend</h2>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 overflow-x-auto rounded-xl border border-slate-200 bg-white">
+              <table class="min-w-full text-xs">
+                <thead class="bg-slate-50 text-slate-700"><tr><th class="text-left p-2.5 font-bold">Necesita</th><th class="text-left p-2.5 font-bold">Viene de</th><th class="text-left p-2.5 font-bold">Cómo comprobarlo</th></tr></thead>
+                <tbody class="divide-y divide-slate-100">
+                  <tr><td class="p-2.5"><strong>Node.js 20 o superior</strong> (requisito del SDK <code class="font-mono">resend</code> v6)</td><td class="p-2.5 font-bold">Entorno</td><td class="p-2.5"><code class="font-mono">node -v</code> → <code class="font-mono">v20.x</code> o mayor</td></tr>
+                  <tr><td class="p-2.5">Registro seguro funcionando (<code class="font-mono">POST /api/auth/register</code>)</td><td class="p-2.5 font-bold">S11</td><td class="p-2.5"><code class="font-mono">server/src/services/authService.js</code></td></tr>
+                  <tr><td class="p-2.5">PostgreSQL + MongoDB saludables</td><td class="p-2.5 font-bold">S08–S11</td><td class="p-2.5"><code class="font-mono">/api/health</code></td></tr>
+                  <tr><td class="p-2.5">Cuenta gratuita en <strong>resend.com</strong> y una API key con permiso <em>Sending access</em></td><td class="p-2.5 font-bold">Hoy</td><td class="p-2.5">Empieza por <code class="font-mono">re_</code> (se guarda solo en <code class="font-mono">.env</code>)</td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="lg:col-span-5 space-y-3 text-xs">
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i> Valide antes de continuar</strong>
+                <pre><code class="language-bash"># Terminal 2 · carpeta server
+node -v
+(Invoke-RestMethod http://localhost:3000/api/health).services</code></pre>
+                <p class="text-emerald-950">Resultado esperado: <code class="font-mono">v20+</code> y ambos servicios en <code class="font-mono">healthy</code>.</p>
+              </div>
+              <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-950"><strong>Permiso mínimo en Resend:</strong> al crear la API key en <em>API Keys → Create API Key</em>, elija <strong>Sending access</strong> (no <em>Full access</em>). Solo se muestra una vez: péguela directo en <code class="font-mono">server/.env</code>.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 06: CONCEPTO 1 · CORREO TRANSACCIONAL -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: CONCEPTOS & ENTREGABILIDAD" data-title="Correo Transaccional vs Marketing">
+        <div class="max-w-5xl mx-auto w-full space-y-5">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-full text-xs font-bold"><i data-lucide="mail" class="w-3.5 h-3.5 text-emerald-700" aria-hidden="true"></i><span>Bloque 1 · Concepto 1 de 5 · Dos mundos distintos</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">¿Qué es el correo transaccional y por qué no usar Gmail?</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <article class="p-4 bg-white border-2 border-[#39A900] rounded-2xl space-y-2">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-mono font-extrabold text-[10px]">CORREO TRANSACCIONAL</span>
+              <h3 class="text-base font-extrabold text-slate-900">1 a 1 · Disparado por una acción del usuario</h3>
+              <ul class="list-disc list-inside text-slate-600 space-y-1">
+                <li>Verificación de cuenta, recuperación de contraseña, factura o alerta de acceso.</li>
+                <li>El usuario lo <strong>espera ahora mismo</strong>: llegar 15 minutos tarde o a spam rompe el registro.</li>
+                <li>No lleva botón de "cancelar suscripción" porque responde a una acción puntual.</li>
+              </ul>
+            </article>
+            <article class="p-4 bg-white border border-slate-200 rounded-2xl space-y-2">
+              <span class="px-2 py-0.5 rounded-full bg-slate-100 text-slate-700 font-mono font-extrabold text-[10px]">CORREO DE MARKETING</span>
+              <h3 class="text-base font-extrabold text-slate-900">1 a muchos · Campañas y boletines</h3>
+              <ul class="list-disc list-inside text-slate-600 space-y-1">
+                <li>Promociones, novedades semanales o lanzamientos a miles de contactos a la vez.</li>
+                <li>Tiene más quejas de spam: por eso en producción se envía desde <strong>otro subdominio</strong> para no dañar la reputación de los correos críticos.</li>
+                <li>Exige enlace visible para darse de baja.</li>
+              </ul>
+            </article>
+          </div>
+          <div class="p-4 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-950 flex items-start gap-2.5">
+            <i data-lucide="triangle-alert" class="w-4 h-4 text-rose-700 shrink-0 mt-0.5" aria-hidden="true"></i>
+            <div><strong>¿Por qué NO usar su Gmail personal con Nodemailer?</strong> Gmail suele tener límites diarios bajos, puede bloquear inicios de sesión desde servidores en la nube, exige contraseñas de aplicación ligadas a una persona real y no ofrece panel de rebotes ni métricas de entrega. Un servicio transaccional existe precisamente para eso.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 07: CONCEPTO 2 · SMTP VS API HTTPS -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: CONCEPTOS & ENTREGABILIDAD" data-title="SMTP vs API HTTPS: Qué Resuelve un Proveedor">
+        <div class="max-w-5xl mx-auto w-full space-y-5">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold"><i data-lucide="server" class="w-3.5 h-3.5 text-blue-700" aria-hidden="true"></i><span>Bloque 1 · Concepto 2 de 5 · Infraestructura real</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">SMTP desde su servidor vs API HTTPS (Resend)</h2>
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-white border border-slate-200 rounded-2xl space-y-2">
+              <h3 class="font-extrabold text-slate-900 text-sm">Si intenta enviar por SMTP directo</h3>
+              <ul class="list-disc list-inside text-slate-600 space-y-1.5">
+                <li>Muchos proveedores de nube bloquean el puerto <strong>25</strong> para frenar spam.</li>
+                <li>Su IP nueva no tiene historial: Gmail y Outlook desconfían y mandan sus mensajes a spam.</li>
+                <li>SMTP requiere varios viajes de ida y vuelta por correo (saludo, autenticación, remitente, cuerpo).</li>
+                <li>Si el buzón destino rebota, usted no se entera salvo que configure buzones de retorno y colas.</li>
+              </ul>
+            </div>
+            <div class="p-4 bg-emerald-50/70 border border-emerald-200 rounded-2xl space-y-2">
+              <h3 class="font-extrabold text-emerald-950 text-sm">Cuando usa una API transaccional (HTTPS)</h3>
+              <ul class="list-disc list-inside text-emerald-950 space-y-1.5">
+                <li>Un único <code class="font-mono font-bold">POST /emails</code> por puerto <strong>443</strong> con una API key y JSON.</li>
+                <li>El proveedor firma el correo con <strong>DKIM</strong> y sale desde IPs con buena reputación.</li>
+                <li>Admite <strong>claves de idempotencia</strong> para reintentar sin mandar correos duplicados.</li>
+                <li>Entrega un panel con el estado real de cada mensaje: <code class="font-mono">Delivered</code>, <code class="font-mono">Bounced</code>, <code class="font-mono">Complained</code>.</li>
+              </ul>
+            </div>
+          </div>
+          <div class="p-3 bg-slate-100 border border-slate-200 rounded-xl text-xs text-slate-700">
+            <strong>Idea clave:</strong> el correo sigue viajando por SMTP entre Resend y Gmail/Outlook; lo que cambia es que <em>nuestro backend</em> habla por HTTPS con Resend y delega la entrega final a infraestructura especializada.
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 08: CONCEPTO 3 · PROVEEDORES Y CUOTAS -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: CONCEPTOS & ENTREGABILIDAD" data-title="Comparativa de Proveedores y Entorno de Pruebas de Resend">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-purple-50 text-purple-900 border border-purple-200 rounded-full text-xs font-bold"><i data-lucide="layers" class="w-3.5 h-3.5 text-purple-700" aria-hidden="true"></i><span>Bloque 1 · Concepto 3 de 5 · Elegir con criterio</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">El ecosistema: Resend frente a otros proveedores</h2>
+          <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <table class="min-w-full text-xs">
+              <thead class="bg-slate-50 text-slate-700">
+                <tr><th class="text-left p-2.5 font-bold">Proveedor</th><th class="text-left p-2.5 font-bold">Fortaleza principal</th><th class="text-left p-2.5 font-bold">Cuándo se elige</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr class="bg-emerald-50/50"><td class="p-2.5 font-extrabold text-[#00324D]">Resend (hoy)</td><td class="p-2.5">SDK moderno en Node/TypeScript, idempotencia nativa, plan gratuito (100/día · 3.000/mes según su documentación, 2-dic-2026) y direcciones de prueba.</td><td class="p-2.5">Proyectos nuevos, stacks JS/TS y equipos ágiles.</td></tr>
+                <tr><td class="p-2.5 font-bold text-slate-800">Postmark</td><td class="p-2.5">Foco exclusivo en correo transaccional.</td><td class="p-2.5">Apps donde el correo transaccional es el centro del producto (plan gratuito reducido: ≈100/mes según reseñas de terceros).</td></tr>
+                <tr><td class="p-2.5 font-bold text-slate-800">Amazon SES</td><td class="p-2.5">Suele ser de las opciones más económicas con volumen alto, dentro de AWS.</td><td class="p-2.5">Empresas con infraestructura AWS y equipo para operar configuración/sandbox.</td></tr>
+                <tr><td class="p-2.5 font-bold text-slate-800">Brevo / Mailgun / SendGrid</td><td class="p-2.5">Plataformas maduras que mezclan SMTP, API y campañas.</td><td class="p-2.5">Equipos que ya tienen cuenta o combinan transaccional y marketing.</td></tr>
+                <tr><td colspan="3" class="p-2.5 bg-amber-50 text-amber-950"><strong>Cifras de terceros, no verificadas por la documentación de cada proveedor:</strong> según reseñas de 2026, SendGrid retiró su plan gratuito permanente en 2025 (prueba de 60 días), Brevo anuncia unos 300 correos al día y las fuentes no coinciden sobre Mailgun. Verifique el precio vigente en la página oficial de cada uno.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-3.5 bg-blue-50 border border-blue-200 rounded-xl text-blue-950"><strong>Direcciones de prueba de Resend:</strong> <code class="font-mono font-bold">delivered@resend.dev</code>, <code class="font-mono">bounced@resend.dev</code>, <code class="font-mono">complained@resend.dev</code> y <code class="font-mono">suppressed@resend.dev</code> simulan cada resultado sin molestar a personas reales. Admiten etiquetas con <code class="font-mono">+</code> (ej. <code class="font-mono">delivered+laura.s12@resend.dev</code>).</div>
+            <div class="p-3.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-950"><strong>Sobre <code class="font-mono">onboarding@resend.dev</code>:</strong> es solo para pruebas (así lo indica la documentación). <strong>Esta lección no comprobó</strong> a qué destinatarios deja enviar sin dominio propio: compruébelo en su cuenta; si Resend rechaza el destinatario, el script lo mostrará. En producción <strong>siempre</strong> se verifica un dominio propio en Resend; en pruebas usamos <code class="font-mono">delivered@resend.dev</code>.</div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 09: LAB 1 · EL VIAJE DE UN CORREO -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: LABORATORIO INTERACTIVO 1" data-title="Laboratorio 1: El Viaje de un Correo (7 Pasos)">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="flex flex-wrap items-center justify-between gap-2">
+            <div class="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-full text-xs font-bold"><i data-lucide="flask-conical" class="w-3.5 h-3.5 text-emerald-700" aria-hidden="true"></i><span>Laboratorio interactivo 1 · Recorra los 7 saltos</span></div>
+            <span id="mail-trip-count" class="px-2.5 py-1 rounded-full bg-slate-100 text-slate-700 font-mono text-xs font-bold">Paso 1 de 7</span>
+          </div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">El viaje de un correo: de nuestra API a la bandeja</h2>
+          <div id="mail-trip-steps" class="flex items-center gap-1.5 overflow-x-auto pb-1" role="group" aria-label="Pasos del viaje de un correo"></div>
+          <div class="p-4 sm:p-5 bg-white border-2 border-slate-200 rounded-2xl space-y-3 shadow-2xs">
+            <div class="flex flex-wrap items-center gap-2">
+              <span id="mail-trip-actor" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#00324D] text-white">Nuestra API (Node.js)</span>
+              <h3 id="mail-trip-title" class="text-base sm:text-lg font-extrabold text-slate-900">1. Nuestra API llama a POST /emails con la API key</h3>
+            </div>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+              <div class="p-3 bg-slate-50 border border-slate-200 rounded-xl space-y-1">
+                <span class="font-extrabold text-[#00324D] uppercase text-[10px] tracking-wider block">Qué ocurre</span>
+                <p id="mail-trip-what" class="text-slate-700 leading-relaxed"></p>
+              </div>
+              <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl space-y-1">
+                <span class="font-extrabold text-rose-900 uppercase text-[10px] tracking-wider block">Qué puede fallar</span>
+                <p id="mail-trip-fail" class="text-rose-950 leading-relaxed"></p>
+              </div>
+              <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1">
+                <span class="font-extrabold text-emerald-900 uppercase text-[10px] tracking-wider block">Dónde se ve</span>
+                <p id="mail-trip-where" class="text-emerald-950 leading-relaxed"></p>
+              </div>
+            </div>
+            <div class="flex items-center justify-between gap-2 pt-1">
+              <button id="mail-trip-prev" type="button" class="px-4 py-2 min-h-[44px] rounded-xl text-xs font-bold bg-white hover:bg-slate-100 text-slate-700 border border-slate-300 disabled:opacity-40 disabled:cursor-not-allowed transition-colors cursor-pointer">← Paso anterior</button>
+              <button id="mail-trip-next" type="button" class="px-4 py-2 min-h-[44px] rounded-xl text-xs font-extrabold bg-[#39A900] hover:bg-[#2D8200] text-white transition-colors shadow-2xs cursor-pointer">Siguiente paso →</button>
+            </div>
+          </div>
+          <div id="mail-trip-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: CONCEPTO 4 · SPF, DKIM Y DMARC -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: CONCEPTOS & ENTREGABILIDAD" data-title="SPF, DKIM y DMARC desde Cero">
+        <div class="max-w-5xl mx-auto w-full space-y-5">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-amber-50 text-amber-900 border border-amber-200 rounded-full text-xs font-bold"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-700" aria-hidden="true"></i><span>Bloque 1 · Concepto 4 de 5 · Autenticación en DNS</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">SPF, DKIM y DMARC: las 3 pruebas de identidad de un dominio</h2>
+          <p class="text-xs sm:text-sm text-slate-600">El protocolo SMTP original no comprueba si el remitente dice la verdad: cualquiera podría escribir <code class="font-mono">From: banco@dominio.com</code>. Para frenar la suplantación, los dominios publican tres registros en su <strong>DNS</strong>:</p>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <article class="p-4 bg-white border border-slate-200 rounded-2xl space-y-2">
+              <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 font-mono font-extrabold">SPF</span>
+              <h3 class="text-sm font-extrabold text-slate-900">¿Quién tiene permiso para enviar?</h3>
+              <p class="text-slate-600 leading-relaxed">Lista de IPs o proveedores autorizados a mandar correo en nombre de su dominio (por ejemplo, incluir los servidores de Resend). Es la lista de invitados en la portería.</p>
+            </article>
+            <article class="p-4 bg-white border border-slate-200 rounded-2xl space-y-2">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-mono font-extrabold">DKIM</span>
+              <h3 class="text-sm font-extrabold text-slate-900">¿El mensaje llegó intacto?</h3>
+              <p class="text-slate-600 leading-relaxed">Resend firma cada correo con una <strong>clave privada</strong> y usted publica la <strong>clave pública</strong> en su DNS. Si alguien altera el enlace o el texto en el camino, la firma falla.</p>
+            </article>
+            <article class="p-4 bg-white border border-slate-200 rounded-2xl space-y-2">
+              <span class="px-2 py-0.5 rounded-full bg-purple-100 text-purple-900 font-mono font-extrabold">DMARC</span>
+              <h3 class="text-sm font-extrabold text-slate-900">¿Qué hacer si SPF o DKIM fallan?</h3>
+              <p class="text-slate-600 leading-relaxed">Política del dominio (<code class="font-mono">none</code>, <code class="font-mono">quarantine</code> o <code class="font-mono">reject</code>) y correo de reportes. Sin DMARC, aunque SPF y DKIM existan, el receptor no sabe si debe rechazar una suplantación.</p>
+            </article>
+          </div>
+          <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-950"><strong>Cuándo entra esto en juego:</strong> cuando lleve su proyecto a un dominio propio (ej. <code class="font-mono">no-reply@mi-app.com</code>), Resend le entrega exactamente los registros DNS (SPF/DKIM) para copiar en su proveedor de dominio y recomienda activar DMARC.</div>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: LAB 2 · ¿LLEGA A LA BANDEJA? -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: LABORATORIO INTERACTIVO 2" data-title="Laboratorio 2: ¿Llega a la Bandeja? (SPF, DKIM y DMARC)">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-full text-xs font-bold"><i data-lucide="flask-conical" class="w-3.5 h-3.5 text-emerald-700" aria-hidden="true"></i><span>Laboratorio interactivo 2 · Simulador de entregabilidad</span></div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">¿Llega a la bandeja? Pruebe remitente y registros DNS</h2>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+            <div class="lg:col-span-6 space-y-3">
+              <div class="p-3.5 bg-white border border-slate-200 rounded-2xl space-y-2">
+                <span class="font-extrabold text-[#00324D] block">1. Elija el remitente (<code class="font-mono">MAIL_FROM</code>)</span>
+                <div class="flex flex-wrap gap-2" role="group" aria-label="Tipo de remitente">
+                  <button id="mail-sender-verified" type="button" class="px-3 py-2 min-h-[44px] rounded-xl text-xs font-extrabold bg-[#00324D] text-white cursor-pointer">Dominio propio (registros publicados)</button>
+                  <button id="mail-sender-test" type="button" class="px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 cursor-pointer">onboarding@resend.dev</button>
+                  <button id="mail-sender-unverified" type="button" class="px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 cursor-pointer">Dominio SIN verificar</button>
+                </div>
+              </div>
+              <div class="p-3.5 bg-white border border-slate-200 rounded-2xl space-y-2">
+                <span class="font-extrabold text-[#00324D] block">2. Active o desactive los registros del dominio</span>
+<span class="block text-[11px] font-normal text-slate-600">En Resend, el panel indica qué registros publicar para verificar el dominio; aquí puede apagarlos para ver qué pasaría con cualquier proveedor o con un dominio mal configurado.</span>
+                <div class="flex flex-wrap gap-2" role="group" aria-label="Registros DNS de autenticación">
+                  <button id="mail-auth-spf" type="button" class="px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 cursor-pointer">SPF: inactivo</button>
+                  <button id="mail-auth-dkim" type="button" class="px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 cursor-pointer">DKIM: inactivo</button>
+                  <button id="mail-auth-dmarc" type="button" class="px-3 py-2 min-h-[44px] rounded-xl text-xs font-bold bg-white text-slate-700 border border-slate-200 cursor-pointer">DMARC: inactivo</button>
+                </div>
+                <p class="text-[11px] text-slate-600">Pruebe combinaciones: ¿qué pasa con solo SPF? ¿Y con SPF + DKIM sin DMARC? ¿Y con un dominio sin verificar?</p>
+              </div>
+            </div>
+            <div class="lg:col-span-6 space-y-3">
+              <div id="mail-auth-box" class="p-3.5 rounded-xl border-2 space-y-2 text-xs transition-colors bg-rose-50 border-rose-300 text-rose-950">
+                <h3 id="mail-auth-title" class="text-sm font-extrabold"></h3>
+                <p id="mail-auth-text" class="leading-relaxed"></p>
+              </div>
+              <div class="bg-slate-900 text-emerald-300 p-3.5 rounded-xl font-mono text-[11px] overflow-x-auto">
+                <span class="text-slate-400 block mb-1"># Cabeceras de autenticación simuladas</span>
+                <pre id="mail-auth-headers" class="whitespace-pre-wrap m-0"></pre>
+              </div>
+            </div>
+          </div>
+          <div id="mail-auth-status" class="sr-only" role="status" aria-live="polite" aria-atomic="true"></div>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: CONCEPTO 5 · ARQUITECTURA DEL ENVÍO SEGURO -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 1: CONCEPTOS & ENTREGABILIDAD" data-title="4 Reglas de Arquitectura al Enviar Correo desde el Registro">
+        <div class="max-w-5xl mx-auto w-full space-y-5">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-rose-50 text-rose-900 border border-rose-200 rounded-full text-xs font-bold"><i data-lucide="lock" class="w-3.5 h-3.5 text-rose-700" aria-hidden="true"></i><span>Bloque 1 · Concepto 5 de 5 · Seguridad y arquitectura</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Cuatro reglas no negociables antes de escribir código</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <div class="p-4 bg-white border border-slate-200 rounded-2xl space-y-1.5">
+              <h3 class="font-extrabold text-[#00324D] flex items-center gap-1.5"><i data-lucide="database" class="w-4 h-4 text-blue-700" aria-hidden="true"></i> 1. Nunca dentro de la transacción</h3>
+              <p class="text-slate-600">Una llamada HTTP a Resend puede tardar 300 ms o 8 segundos. Si se hace antes del <code class="font-mono">COMMIT</code>, la conexión de PostgreSQL y los bloqueos <code class="font-mono">FOR UPDATE</code> quedan secuestrados. Primero cerramos la transacción, después enviamos.</p>
+            </div>
+            <div class="p-4 bg-white border border-slate-200 rounded-2xl space-y-1.5">
+              <h3 class="font-extrabold text-[#00324D] flex items-center gap-1.5"><i data-lucide="eye-off" class="w-4 h-4 text-rose-700" aria-hidden="true"></i> 2. En segundo plano (sin romper la 202)</h3>
+              <p class="text-slate-600">Si la ruta esperara a Resend, las peticiones que envían correo tardarían más que las que caen en enfriamiento: el reloj volvería a delatar cuentas. Además, si Resend cae, el registro no responde 500.</p>
+            </div>
+            <div class="p-4 bg-white border border-slate-200 rounded-2xl space-y-1.5">
+              <h3 class="font-extrabold text-[#00324D] flex items-center gap-1.5"><i data-lucide="key-round" class="w-4 h-4 text-emerald-700" aria-hidden="true"></i> 3. Idempotencia + timeout + reintento selectivo</h3>
+              <p class="text-slate-600">Solo se reintenta si no hubo respuesta, hubo timeout, 5xx o 429 por velocidad (<code class="font-mono">rate_limit_exceeded</code>). Con la <strong>misma clave de idempotencia</strong> generada una sola vez fuera del bucle, Resend no duplica el correo.</p>
+            </div>
+            <div class="p-4 bg-white border border-slate-200 rounded-2xl space-y-1.5">
+              <h3 class="font-extrabold text-[#00324D] flex items-center gap-1.5"><i data-lucide="timer" class="w-4 h-4 text-amber-700" aria-hidden="true"></i> 4. Límite por destinatario y cero PII en logs</h3>
+              <p class="text-slate-600">El límite por IP no protege a una víctima si el atacante cambia de IP. Limitamos por correo: 60 s para cuentas pendientes y 15 min para avisos a cuentas verificadas. Los logs jamás muestran correos, tokens ni la API key.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 13: LIVE CODING 1 · PACKAGE.JSON -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: LIVE CODING · HITO 1" data-title="Live Coding 1: Instalar resend y Scripts en package.json">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold"><i data-lucide="package" class="w-3.5 h-3.5 text-blue-700" aria-hidden="true"></i><span>Paso a Paso 1 · Hito 1 · SDK de Resend</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 1: instalar <code class="font-mono text-emerald-700">resend</code> y declarar scripts</h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5" aria-hidden="true"></i>server/package.json</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold">MODIFICAR</span>
+            <span class="text-slate-600 font-semibold">Agregue <code class="font-mono">engines</code> y los scripts <code class="font-mono">mail:test</code> y <code class="font-mono">mail:preview</code></span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-6 space-y-2">
+              <div class="bg-slate-900 text-slate-200 p-3.5 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto"><pre><code class="language-bash">npm install resend@^6.41.0</code></pre></div>
+              <div class="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[320px] overflow-y-auto"><pre><code class="language-json">{{BODY:package.json}}</code></pre></div>
+            </div>
+            <div class="lg:col-span-6 space-y-2 text-xs">
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block">Por qué <code class="font-mono">"node": "&gt;=20"</code></strong><span class="text-slate-600">El SDK de Resend v6 usa el <code class="font-mono">fetch</code> nativo de Node 20+. Declarar <code class="font-mono">engines</code> documenta el requisito mínimo del proyecto.</span></div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-emerald-700 block">Dos scripts útiles</strong><span class="text-slate-600"><code class="font-mono">mail:test</code> valida su API key con un envío de prueba; <code class="font-mono">mail:preview</code> abre las plantillas en el navegador sin gastar cuota.</span></div>
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i> Valide antes de continuar · carpeta server</strong>
+                <pre><code class="language-bash">npm ls resend --depth=0</code></pre>
+                <p class="text-emerald-950">Esperado: <code class="font-mono">resend@6.x</code> sin <code class="font-mono">ERR</code> ni <code class="font-mono">UNMET</code>.</p>
+              </div>
+              <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-950"><strong>Si ve <code class="font-mono">Cannot find package 'resend'</code>:</strong> compruebe con <code class="font-mono">Get-Location</code> que está dentro de <code class="font-mono">\server</code> y repita <code class="font-mono">npm install</code>.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 14: LIVE CODING 2 · .ENV.EXAMPLE -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: LIVE CODING · HITO 1" data-title="Live Coding 2: Variables de Correo en .env.example y .env">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-amber-50 text-amber-900 border border-amber-200 rounded-full text-xs font-bold"><i data-lucide="key-round" class="w-3.5 h-3.5 text-amber-700" aria-hidden="true"></i><span>Paso a Paso 2 · Hito 1 · Secretos fuera de Git</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 2: <code class="font-mono text-emerald-700">.env.example</code> y su <code class="font-mono">.env</code> local</h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5" aria-hidden="true"></i>server/.env.example</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold">MODIFICAR</span>
+            <span class="text-slate-600 font-semibold">Agregue <code class="font-mono">RESEND_API_KEY</code> y <code class="font-mono">MAIL_FROM</code> (y copie el bloque a su <code class="font-mono">.env</code>)</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[420px] overflow-y-auto"><pre><code class="language-bash">{{BODY:.env.example}}</code></pre></div>
+            <div class="lg:col-span-5 space-y-2.5 text-xs">
+              <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-950"><strong>Cero secretos en Git:</strong> en <code class="font-mono">.env.example</code> va un marcador de posición, nunca su clave real. Su clave real que empieza por <code class="font-mono">re_</code> va <strong>solo</strong> en <code class="font-mono">server/.env</code>.</div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block"><code class="font-mono">ENABLE_DEV_ROUTES=false</code> por defecto</strong><span class="text-slate-600">Las rutas de laboratorio de S09-S10 quedan apagadas por defecto (<em>fail-safe</em>). Hoy solo usamos <code class="font-mono">/api/auth/register</code>.</span></div>
+              <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-blue-950"><strong>Recuerde reiniciar:</strong> <code class="font-mono">node --watch</code> no recarga cambios en <code class="font-mono">.env</code>. Cada vez que edite <code class="font-mono">.env</code>, detenga con <code class="font-mono">Ctrl+C</code> y vuelva a arrancar <code class="font-mono">npm run dev</code>.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 15: LIVE CODING 3 · ENVIRONMENT.JS (PARTE 1) -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: LIVE CODING · HITO 1" data-title="Live Coding 3: Validación Fail-Fast en environment.js">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold"><i data-lucide="shield-check" class="w-3.5 h-3.5 text-blue-700" aria-hidden="true"></i><span>Paso a Paso 3 · Hito 1 · Fallar al arrancar, no en producción</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 3: <code class="font-mono text-emerald-700">environment.js</code> (validación de correo)</h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5" aria-hidden="true"></i>server/src/config/environment.js</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold">MODIFICAR</span>
+            <span class="text-slate-600 font-semibold">Parte 1 de 2 · Validación fail-fast de las variables nuevas</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[430px] overflow-y-auto"><pre><code class="language-javascript">{{SEC:src/config/environment.js#const REQUIRED_VARS#// 2. Conversión}}</code></pre></div>
+            <div class="lg:col-span-5 space-y-2 text-xs">
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block"><code class="font-mono">RESEND_API_KEY</code></strong><span class="text-slate-600">Se limpia con <code class="font-mono">.trim()</code> y se comprueba el prefijo <code class="font-mono">re_</code> sin espacios ni saltos de línea. Nunca se imprime su valor en consola.</span></div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-emerald-700 block"><code class="font-mono">MAIL_FROM</code></strong><span class="text-slate-600">Acepta <code class="font-mono">correo@dom.com</code> o <code class="font-mono">Nombre &lt;correo@dom.com&gt;</code>, bloqueando ángulos desbalanceados y caracteres de control.</span></div>
+              <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-950"><strong><code class="font-mono">CLIENT_URL</code> seguro:</strong> solo origen limpio (sin usuario, contraseña, ruta ni query). En producción exige <strong>HTTPS</strong> para que el token del enlace nunca viaje en claro.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 16: LIVE CODING 4 · ENVIRONMENT.JS (PARTE 2) -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: LIVE CODING · HITO 1" data-title="Live Coding 4: Objeto config.mail en environment.js">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold"><i data-lucide="settings" class="w-3.5 h-3.5 text-blue-700" aria-hidden="true"></i><span>Paso a Paso 4 · Hito 1 · Configuración inmutable</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 4: <code class="font-mono text-emerald-700">config.mail</code> y <code class="font-mono text-emerald-700">config.clientUrl</code></h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5" aria-hidden="true"></i>server/src/config/environment.js</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold">MODIFICAR</span>
+            <span class="text-slate-600 font-semibold">Parte 2 de 2 · Valores limpios dentro de <code class="font-mono">Object.freeze</code></span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[420px] overflow-y-auto"><pre><code class="language-javascript">{{TAIL:src/config/environment.js#// 2. Conversión}}</code></pre></div>
+            <div class="lg:col-span-5 space-y-2.5 text-xs">
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block"><code class="font-mono">clientOrigin</code> ya normalizado</strong><span class="text-slate-600">Guardar <code class="font-mono">parsedUrl.origin</code> evita barras finales o espacios que romperían CORS y los enlaces del correo.</span></div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-emerald-700 block">Un solo punto de verdad</strong><span class="text-slate-600"><code class="font-mono">emailService.js</code> solo lee <code class="font-mono">config.mail</code> y <code class="font-mono">config.clientUrl</code>: nunca toca <code class="font-mono">process.env</code> directamente.</span></div>
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i> Valide antes de continuar · carpeta server</strong>
+                <pre><code class="language-bash">node --input-type=module -e "const { config } = await import('./src/config/environment.js'); console.log(config.clientUrl, config.mail.from, config.mail.apiKey.startsWith('re_'));"</code></pre>
+                <p class="text-emerald-950">Esperado: <code class="font-mono">http://localhost:5173 ADSO SENA &lt;onboarding@resend.dev&gt; true</code>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 17: LIVE CODING 5 · SEND-TEST-EMAIL.JS -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: LIVE CODING · HITO 1" data-title="Live Coding 5: scripts/send-test-email.js (Primer Correo)">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-full text-xs font-bold"><i data-lucide="send" class="w-3.5 h-3.5 text-emerald-700" aria-hidden="true"></i><span>Paso a Paso 5 · Hito 1 · Primer correo real con el SDK</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 5: <code class="font-mono text-emerald-700">scripts/send-test-email.js</code></h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5" aria-hidden="true"></i>server/scripts/send-test-email.js</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">CREAR</span>
+            <span class="text-slate-600 font-semibold">Carpeta nueva <code class="font-mono">server/scripts/</code> · prueba aislada antes de tocar la API</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[430px] overflow-y-auto"><pre><code class="language-javascript">{{BODY:scripts/send-test-email.js}}</code></pre></div>
+            <div class="lg:col-span-5 space-y-2 text-xs">
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block"><code class="font-mono">{ data, error }</code> siempre</strong><span class="text-slate-600">El SDK devuelve los errores de la API en <code class="font-mono">error</code> y solo lanza si falla la red. Por eso combinamos <code class="font-mono">try/catch</code> con revisión de <code class="font-mono">error || !data?.id</code>.</span></div>
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i> Valide · carpeta server</strong>
+                <pre><code class="language-bash">npm run mail:test</code></pre>
+                <p class="text-emerald-950">Esperado: <code class="font-mono">Correo aceptado por Resend. id: ...</code> y el correo en estado <strong>Delivered</strong> en <code class="font-mono">resend.com/emails</code>.</p>
+              </div>
+              <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-950"><strong>Si ve HTTP 401 o 403:</strong> revise que su API key empieza por <code class="font-mono">re_</code>, no tiene espacios extra y tiene permiso <em>Sending access</em>.</div>
+              <div class="p-3 bg-purple-50 border border-purple-200 rounded-xl text-purple-950"><strong>Commit Hito 1 · carpeta server:</strong> <code class="font-mono text-[11px]">git add package.json package-lock.json .env.example src/config/environment.js scripts/send-test-email.js ; git commit -m "feat(mail): configuracion de resend y script de primer correo"</code></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 18: CONCEPTO RÁPIDO · PLANTILLAS HTML -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: LIVE CODING · HITO 2" data-title="Diseño de Correos HTML: Tablas, Texto Plano y Escape">
+        <div class="max-w-5xl mx-auto w-full space-y-5">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold"><i data-lucide="code-2" class="w-3.5 h-3.5 text-blue-700" aria-hidden="true"></i><span>Antes del Hito 2 · Por qué el HTML de correo se escribe distinto</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Los clientes de correo no son Chrome</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 text-xs">
+            <div class="p-4 bg-white border border-slate-200 rounded-2xl space-y-2">
+              <h3 class="font-extrabold text-[#00324D] text-sm">1. Tablas y CSS en línea</h3>
+              <p class="text-slate-600 leading-relaxed">Gmail, Outlook y Apple Mail ignoran Tailwind, <code class="font-mono">flex</code>, <code class="font-mono">grid</code> y muchos bloques <code class="font-mono">&lt;style&gt;</code>. Usar <code class="font-mono">&lt;table role="presentation"&gt;</code>, <code class="font-mono">max-width:600px</code> y estilos en línea garantiza que se vea bien en celular y escritorio.</p>
+            </div>
+            <div class="p-4 bg-white border border-slate-200 rounded-2xl space-y-2">
+              <h3 class="font-extrabold text-emerald-700 text-sm">2. Siempre HTML + texto plano</h3>
+              <p class="text-slate-600 leading-relaxed">Cada plantilla devuelve <code class="font-mono">{ subject, html, text }</code>. La versión de texto sirve como respaldo en clientes sencillos, lectores de pantalla, y los filtros anti-spam suelen desconfiar menos de los correos que la incluyen.</p>
+            </div>
+            <div class="p-4 bg-white border border-slate-200 rounded-2xl space-y-2">
+              <h3 class="font-extrabold text-rose-700 text-sm">3. Escape y URL validada</h3>
+              <p class="text-slate-600 leading-relaxed">Todo texto dinámico pasa por <code class="font-mono">escapeHtml</code>, el asunto elimina saltos de línea (sin inyección de cabeceras) y los enlaces solo aceptan <code class="font-mono">http://</code> o <code class="font-mono">https://</code> (nunca <code class="font-mono">javascript:</code>).</p>
+            </div>
+          </div>
+          <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl text-xs text-emerald-950"><strong>Accesibilidad también en el correo:</strong> medimos el contraste de nuestra paleta (<code class="font-mono">#00324D</code> sobre blanco 13.4:1, pie <code class="font-mono">#475569</code> sobre <code class="font-mono">#f1f5f9</code> 6.9:1), todos por encima del mínimo WCAG AA (4.5:1), e incluimos el enlace copiable debajo del botón.</div>
+        </div>
+      </section>
+
+      <!-- SLIDE 19: LIVE CODING 6 · EMAILTEMPLATES.JS (PARTE 1) -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: LIVE CODING · HITO 2" data-title="Live Coding 6: emailTemplates.js · Escape y Layout Responsivo">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-full text-xs font-bold"><i data-lucide="mail" class="w-3.5 h-3.5 text-emerald-700" aria-hidden="true"></i><span>Paso a Paso 6 · Hito 2 · Utilidades y estructura común</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 6: <code class="font-mono text-emerald-700">emailTemplates.js</code> (parte 1 de 2)</h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5" aria-hidden="true"></i>server/src/utils/emailTemplates.js</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">CREAR</span>
+            <span class="text-slate-600 font-semibold">Escape HTML, saneamiento de asunto, validación de URL y layout</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-8 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[430px] overflow-y-auto"><pre><code class="language-javascript">{{SEC:src/utils/emailTemplates.js#// Todo valor que se inserte#export function buildVerificationEmail}}</code></pre></div>
+            <div class="lg:col-span-4 space-y-2 text-xs">
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block">Preheader oculto</strong><span class="text-slate-600">Es el resumen que muestran Gmail y Outlook junto al asunto antes de abrir el mensaje.</span></div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-emerald-700 block">Defensa en profundidad</strong><span class="text-slate-600">Aunque hoy <code class="font-mono">emailService</code> pase valores confiables, <code class="font-mono">assertHttpUrl</code> y <code class="font-mono">sanitizeSubjectText</code> protegen las funciones si otro módulo las reutiliza.</span></div>
+              <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-blue-950"><strong><code class="font-mono">role="presentation"</code>:</strong> avisa a los lectores de pantalla que las tablas son de diseño visual y no datos tabulares.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 20: LIVE CODING 7 · EMAILTEMPLATES.JS (PARTE 2) -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: LIVE CODING · HITO 2" data-title="Live Coding 7: emailTemplates.js · Verificación y Cuenta Existente">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-full text-xs font-bold"><i data-lucide="mail" class="w-3.5 h-3.5 text-emerald-700" aria-hidden="true"></i><span>Paso a Paso 7 · Hito 2 · Los dos correos de hoy</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 7: <code class="font-mono text-emerald-700">emailTemplates.js</code> (parte 2 de 2)</h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5" aria-hidden="true"></i>server/src/utils/emailTemplates.js</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">CREAR</span>
+            <span class="text-slate-600 font-semibold"><code class="font-mono">buildVerificationEmail</code> y <code class="font-mono">buildAccountExistsEmail</code></span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-8 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[430px] overflow-y-auto"><pre><code class="language-javascript">{{TAIL:src/utils/emailTemplates.js#export function buildVerificationEmail}}</code></pre></div>
+            <div class="lg:col-span-4 space-y-2 text-xs">
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block">Verificación</strong><span class="text-slate-600">Incluye el botón de activación, las horas de vigencia (24 h) y el enlace en texto visible por si el cliente bloquea estilos.</span></div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-amber-700 block">Cuenta existente</strong><span class="text-slate-600">Avisa al dueño sin filtrar nada en la respuesta HTTP y <strong>sin incluir ningún token</strong>: solo un enlace a <code class="font-mono">/login</code>.</span></div>
+              <div class="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-950"><strong>Anti-phishing:</strong> ambos pies recuerdan explícitamente que nunca pediremos la contraseña por correo.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 21: LIVE CODING 8 · PREVIEW-EMAILS.JS -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: LIVE CODING · HITO 2" data-title="Live Coding 8: scripts/preview-emails.js (Vista Previa Local)">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold"><i data-lucide="eye" class="w-3.5 h-3.5 text-blue-700" aria-hidden="true"></i><span>Paso a Paso 8 · Hito 2 · Probar el diseño sin gastar cuota</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 8: <code class="font-mono text-emerald-700">scripts/preview-emails.js</code></h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5" aria-hidden="true"></i>server/scripts/preview-emails.js</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">CREAR</span>
+            <span class="text-slate-600 font-semibold">Escribe los HTML en un directorio temporal único, fuera de Git</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[420px] overflow-y-auto"><pre><code class="language-javascript">{{BODY:scripts/preview-emails.js}}</code></pre></div>
+            <div class="lg:col-span-5 space-y-2 text-xs">
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block"><code class="font-mono">mkdtempSync</code></strong><span class="text-slate-600">Crea una carpeta temporal única en el sistema: no ensucia el repositorio y evita colisiones de archivos temporales.</span></div>
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i> Valide · carpeta server</strong>
+                <pre><code class="language-bash">npm run mail:preview</code></pre>
+                <p class="text-emerald-950">Ejecute el comando <code class="font-mono">Invoke-Item "..."</code> que imprime en consola para abrir ambos correos en su navegador y pruebe a 360 px y 600 px.</p>
+              </div>
+              <div class="p-3 bg-purple-50 border border-purple-200 rounded-xl text-purple-950"><strong>Commit Hito 2 · carpeta server:</strong> <code class="font-mono text-[11px]">git add src/utils/emailTemplates.js scripts/preview-emails.js ; git commit -m "feat(mail): plantillas html responsivas y vista previa local"</code></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 22: LIVE CODING 9 · EMAILSERVICE.JS (PARTE 1) -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: LIVE CODING · HITO 3" data-title="Live Coding 9: emailService.js · Timeout, Reintento e Idempotencia">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-full text-xs font-bold"><i data-lucide="send" class="w-3.5 h-3.5 text-emerald-700" aria-hidden="true"></i><span>Paso a Paso 9 · Hito 3 · Capa de integración con Resend</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 9: <code class="font-mono text-emerald-700">emailService.js</code> (parte 1 de 2)</h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5" aria-hidden="true"></i>server/src/services/emailService.js</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">CREAR</span>
+            <span class="text-slate-600 font-semibold">Contrato "nunca lanza", timeout de 8 s y reintento selectivo</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-8 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[430px] overflow-y-auto"><pre><code class="language-javascript">{{SEC:src/services/emailService.js#from 'node:crypto'#export async function sendVerificationEmail}}</code></pre></div>
+            <div class="lg:col-span-4 space-y-2 text-xs">
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block">Timeout con <code class="font-mono">.unref()</code></strong><span class="text-slate-600">Acota cada intento a 8 s para no dejar promesas colgadas; <code class="font-mono">unref()</code> evita que el temporizador bloquee el cierre de Node.</span></div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-emerald-700 block">Cuándo sí se reintenta</strong><span class="text-slate-600">Sin respuesta, timeout, 5xx o <code class="font-mono">429 rate_limit_exceeded</code> (esperando 1 s). Un 4xx de cuota diaria o clave inválida jamás se reintenta.</span></div>
+              <div class="p-3 bg-blue-50 border border-blue-200 rounded-xl text-blue-950"><strong>Etiquetas (<code class="font-mono">tags</code>):</strong> etiquetar <code class="font-mono">category: verification</code> o <code class="font-mono">account-exists</code> permite filtrar métricas en el panel de Resend.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 23: LIVE CODING 10 · EMAILSERVICE.JS (PARTE 2) -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: LIVE CODING · HITO 3" data-title="Live Coding 10: emailService.js · Claves de Idempotencia">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-full text-xs font-bold"><i data-lucide="key-round" class="w-3.5 h-3.5 text-emerald-700" aria-hidden="true"></i><span>Paso a Paso 10 · Hito 3 · Funciones públicas del servicio</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 10: <code class="font-mono text-emerald-700">emailService.js</code> (parte 2 de 2)</h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5" aria-hidden="true"></i>server/src/services/emailService.js</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">CREAR</span>
+            <span class="text-slate-600 font-semibold">Construcción segura de URLs y claves de idempotencia fuera del bucle</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[430px] overflow-y-auto"><pre><code class="language-javascript">{{TAIL:src/services/emailService.js#export async function sendVerificationEmail}}</code></pre></div>
+            <div class="lg:col-span-5 space-y-2 text-xs">
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block"><code class="font-mono">new URL</code> + <code class="font-mono">searchParams</code></strong><span class="text-slate-600">Nunca se concatena un token en un string de URL a mano: <code class="font-mono">searchParams.set</code> codifica correctamente el parámetro.</span></div>
+              <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-950"><strong>Dos claves distintas:</strong> en verificación usamos el prefijo de <code class="font-mono">tokenHash</code> (nunca el token original); en el aviso de cuenta existente, un <code class="font-mono">randomUUID()</code> generado <strong>una vez</strong> antes del bucle de reintentos.</div>
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i> Valide · carpeta server</strong>
+                <pre><code class="language-bash">node --input-type=module -e "const { EmailService } = await import('./src/services/emailService.js'); console.log(Object.keys(EmailService));"</code></pre>
+                <p class="text-emerald-950">Esperado: <code class="font-mono">[ 'sendVerificationEmail', 'sendAccountExistsEmail' ]</code>.</p>
+              </div>
+              <div class="p-3 bg-purple-50 border border-purple-200 rounded-xl text-purple-950"><strong>Commit Hito 3 · carpeta server:</strong> <code class="font-mono text-[11px]">git add src/services/emailService.js ; git commit -m "feat(mail): servicio resend con idempotencia, timeout y reintento"</code></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 24: LIVE CODING 11 · COOLDOWN.JS -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: LIVE CODING · HITO 4" data-title="Live Coding 11: cooldown.js · Límite por Destinatario">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-rose-50 text-rose-900 border border-rose-200 rounded-full text-xs font-bold"><i data-lucide="timer" class="w-3.5 h-3.5 text-rose-700" aria-hidden="true"></i><span>Paso a Paso 11 · Hito 4 · Proteger a la víctima, no solo la IP</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 11: <code class="font-mono text-emerald-700">cooldown.js</code></h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5" aria-hidden="true"></i>server/src/utils/cooldown.js</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">CREAR</span>
+            <span class="text-slate-600 font-semibold">Ventana por clave con purga de vencidos y tope de memoria</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[420px] overflow-y-auto"><pre><code class="language-javascript">{{BODY:src/utils/cooldown.js}}</code></pre></div>
+            <div class="lg:col-span-5 space-y-2 text-xs">
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block">Por qué no basta <code class="font-mono">rateLimiter</code></strong><span class="text-slate-600">Un atacante con varias IPs podría provocar cientos de avisos "usted ya tiene cuenta" al mismo correo. El cooldown frena por destinatario.</span></div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-emerald-700 block">Memoria acotada</strong><span class="text-slate-600">Cuando el <code class="font-mono">Map</code> supera <code class="font-mono">maxEntries</code>, primero elimina entradas vencidas y solo si sigue lleno descarta la más antigua.</span></div>
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i> Valide · carpeta server</strong>
+                <pre><code class="language-bash">node --input-type=module -e "const { createCooldown } = await import('./src/utils/cooldown.js'); const c = createCooldown({ windowMs: 1000 }); console.log(c.tryAcquire('a@b.co'), c.tryAcquire('a@b.co'));"</code></pre>
+                <p class="text-emerald-950">Esperado: <code class="font-mono">true false</code>.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 25: LIVE CODING 12 · USERREPOSITORY.JS (CONCEPTO 5 OUTCOMES) -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: LIVE CODING · HITO 4" data-title="Live Coding 12: Los 5 Resultados de registerPendingUser">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold"><i data-lucide="database" class="w-3.5 h-3.5 text-blue-700" aria-hidden="true"></i><span>Paso a Paso 12 · Hito 4 · Evolución del repositorio de S11</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">De 2 resultados en S11 a 5 resultados en S12</h2>
+          <p class="text-xs sm:text-sm text-slate-600">En la Sesión 11 solo sabíamos si el correo era nuevo o ya existía. Ahora necesitamos enviar el correo adecuado sin bloquear a un usuario legítimo ni tocar jamás una cuenta ya verificada:</p>
+          <div class="overflow-x-auto rounded-xl border border-slate-200 bg-white">
+            <table class="min-w-full text-xs">
+              <thead class="bg-slate-50 text-slate-700">
+                <tr><th class="text-left p-2.5 font-bold">Outcome</th><th class="text-left p-2.5 font-bold">Qué pasó en PostgreSQL</th><th class="text-left p-2.5 font-bold">Qué correo sale</th></tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                <tr><td class="p-2.5 font-mono font-bold text-emerald-800">CREATED</td><td class="p-2.5">Correo nuevo: inserta usuario pendiente + token.</td><td class="p-2.5">Verificación (<code class="font-mono">category: verification</code>).</td></tr>
+                <tr><td class="p-2.5 font-mono font-bold text-blue-800">REFRESHED</td><td class="p-2.5">Cuenta sin verificar con token de hace ≥ 60 s: reemplaza contraseña y token.</td><td class="p-2.5">Verificación nueva. Permite al dueño legítimo volver a registrarse, pero también a un atacante reemplazar la contraseña (riesgo abierto: diapositiva de riesgos).</td></tr>
+                <tr><td class="p-2.5 font-mono font-bold text-amber-800">COOLDOWN</td><td class="p-2.5">Cuenta sin verificar con token de hace &lt; 60 s: <code class="font-mono">ROLLBACK</code>, no se toca.</td><td class="p-2.5">Ninguno (frena el bombardeo de correos).</td></tr>
+                <tr><td class="p-2.5 font-mono font-bold text-purple-800">ALREADY_VERIFIED</td><td class="p-2.5">Cuenta verificada: <strong>intocable</strong> desde el registro (<code class="font-mono">ROLLBACK</code>).</td><td class="p-2.5">Aviso "ya tiene cuenta" (máx. 1 cada 15 min).</td></tr>
+                <tr><td class="p-2.5 font-mono font-bold text-slate-700">UNAVAILABLE</td><td class="p-2.5">La fila desapareció entre el conflicto y el <code class="font-mono">SELECT FOR UPDATE</code>.</td><td class="p-2.5">Ninguno.</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="p-3 bg-slate-900 text-slate-200 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto"><pre><code class="language-javascript">{{SEC:src/repositories/UserRepository.js#from '../config/db.js'#async function createUser}}</code></pre></div>
+        </div>
+      </section>
+
+      <!-- SLIDE 26: LIVE CODING 13 · USERREPOSITORY.JS (CÓDIGO) -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: LIVE CODING · HITO 4" data-title="Live Coding 13: UserRepository.js · registerPendingUser">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold"><i data-lucide="database" class="w-3.5 h-3.5 text-blue-700" aria-hidden="true"></i><span>Paso a Paso 13 · Hito 4 · Transacción con FOR UPDATE</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 13: <code class="font-mono text-emerald-700">registerPendingUser</code> en <code class="font-mono text-emerald-700">UserRepository.js</code></h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5" aria-hidden="true"></i>server/src/repositories/UserRepository.js</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold">MODIFICAR</span>
+            <span class="text-slate-600 font-semibold">Reemplaza <code class="font-mono">createUserWithVerificationToken</code> y actualiza el <code class="font-mono">export</code></span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-8 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[420px] overflow-y-auto"><pre><code class="language-javascript">{{FN:src/repositories/UserRepository.js:registerPendingUser}}</code></pre></div>
+            <div class="lg:col-span-4 space-y-2 text-xs">
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block"><code class="font-mono">FOR UPDATE</code></strong><span class="text-slate-600">Bloquea la fila hasta el <code class="font-mono">COMMIT/ROLLBACK</code>: dos peticiones simultáneas con el mismo correo se serializan sin condiciones de carrera.</span></div>
+              <div class="p-3 bg-slate-900 text-slate-200 rounded-xl font-mono text-[10.5px] overflow-x-auto"><pre><code class="language-javascript">{{TAIL:src/repositories/UserRepository.js#export const UserRepository}}</code></pre></div>
+              <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-950"><strong>Nota sobre <code class="font-mono">verifyUser</code>:</strong> siga dejándolo solo para la ruta de laboratorio de S09; la activación real de la cuenta se trabaja en la sesión siguiente.</div>
+              <div class="p-3 bg-purple-50 border border-purple-200 rounded-xl text-purple-950"><strong>Commit Hito 4 · carpeta server:</strong> <code class="font-mono text-[11px]">git add src/utils/cooldown.js src/repositories/UserRepository.js ; git commit -m "feat(users): enfriamiento por destinatario y registerPendingUser"</code></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 27: LIVE CODING 14 · AUTHSERVICE.JS (PARTE 1) -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: LIVE CODING · HITO 5" data-title="Live Coding 14: authService.js · Registro y Tiempo Mínimo">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-full text-xs font-bold"><i data-lucide="layers" class="w-3.5 h-3.5 text-emerald-700" aria-hidden="true"></i><span>Paso a Paso 14 · Hito 5 · Orquestar sin bloquear ni delatar</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 14: <code class="font-mono text-emerald-700">authService.js</code> (parte 1 de 2)</h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5" aria-hidden="true"></i>server/src/services/authService.js</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold">MODIFICAR</span>
+            <span class="text-slate-600 font-semibold">Normaliza el correo, llama a <code class="font-mono">registerPendingUser</code> y dispara el envío</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[430px] overflow-y-auto"><pre><code class="language-javascript">{{SEC:src/services/authService.js#from 'node:timers/promises'#function sendMailInBackground}}</code></pre></div>
+            <div class="lg:col-span-5 space-y-2 text-xs">
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block">Normalizar también en el servicio</strong><span class="text-slate-600"><code class="font-mono">normalizeEmail(email)</code> garantiza que <code class="font-mono">Ana@Dom.co</code> y <code class="font-mono">ana@dom.co</code> compartan la misma clave en <code class="font-mono">accountExistsNotices</code>.</span></div>
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-emerald-700 block">Orden exacto</strong><span class="text-slate-600">1. bcrypt · 2. token · 3. transacción cerrada · 4. correo en segundo plano · 5. piso mínimo de 400 ms.</span></div>
+              <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-950"><strong>Sin <code class="font-mono">await</code> en el paso 4:</strong> la API responde 202 cuando terminan bcrypt y la transacción (con un mínimo de 400 ms), sin importar cuánto tarde Resend.</div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 28: LIVE CODING 15 · AUTHSERVICE.JS (PARTE 2) -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: LIVE CODING · HITO 5" data-title="Live Coding 15: authService.js · Envío en Segundo Plano y Logs sin PII">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-full text-xs font-bold"><i data-lucide="eye-off" class="w-3.5 h-3.5 text-emerald-700" aria-hidden="true"></i><span>Paso a Paso 15 · Hito 5 · Segundo plano y trazabilidad segura</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Live Coding 15: <code class="font-mono text-emerald-700">sendMailInBackground</code></h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5" aria-hidden="true"></i>server/src/services/authService.js</span>
+            <span class="px-2 py-0.5 rounded-full bg-amber-100 text-amber-900 font-extrabold">MODIFICAR</span>
+            <span class="text-slate-600 font-semibold">Parte 2 de 2 · <code class="font-mono">setImmediate</code>, enfriamiento de 15 min y logs limpios</span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[420px] overflow-y-auto"><pre><code class="language-javascript">{{TAIL:src/services/authService.js#function sendMailInBackground}}</code></pre></div>
+            <div class="lg:col-span-5 space-y-2 text-xs">
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block">Logs útiles, cero datos personales</strong><span class="text-slate-600">Imprimimos categoría (<code class="font-mono">verification</code>) y el <code class="font-mono">id</code> de Resend (o el nombre del error), <strong>jamás</strong> el correo, el token ni la API key.</span></div>
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i> Valide · carpeta server</strong>
+                <pre><code class="language-bash">node --check src/services/authService.js
+# Reinicie Terminal 1 (Ctrl+C y npm run dev)</code></pre>
+                <p class="text-emerald-950">El servidor debe arrancar sin errores de configuración ni de sintaxis.</p>
+              </div>
+              <div class="p-3 bg-purple-50 border border-purple-200 rounded-xl text-purple-950"><strong>Commit Hito 5 · carpeta server:</strong> <code class="font-mono text-[11px]">git add src/services/authService.js ; git commit -m "feat(auth): envio de verificacion y aviso en segundo plano"</code></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 29: BRUNO · CÓMO CREAR LA COLECCIÓN -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: PRUEBAS DE INTEGRACIÓN" data-title="Hito 6: Crear la Colección Bruno bruno-correo">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-purple-50 text-purple-900 border border-purple-200 rounded-full text-xs font-bold"><i data-lucide="flask-conical" class="w-3.5 h-3.5 text-purple-700" aria-hidden="true"></i><span>Hito 6 · Pruebas automatizadas en Bruno · 4 casos</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Colección Bruno <code class="font-mono text-emerald-700">bruno-correo</code></h2>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4 text-xs">
+            <div class="lg:col-span-5 space-y-2.5">
+              <div class="p-3.5 bg-white border border-slate-200 rounded-xl space-y-1.5">
+                <strong class="text-[#00324D] block">Configuración inicial en Bruno</strong>
+                <ol class="list-decimal list-inside text-slate-600 space-y-1">
+                  <li><strong>Create Collection</strong> → Name: <code class="font-mono">ADSO Backend - Sesión 12 Correo con Resend</code> · Location: <code class="font-mono">mi-proyecto-adso\server</code> · Folder: <code class="font-mono">bruno-correo</code>.</li>
+                  <li><strong>Environments → Create</strong> → <code class="font-mono">Local</code> con <code class="font-mono">baseUrl = http://localhost:3000</code>.</li>
+                  <li>Seleccione el entorno <code class="font-mono">Local</code> arriba a la derecha.</li>
+                  <li><strong>Antes de correr:</strong> ejecute la semilla de reinicio (crea la cuenta verificada) y reinicie <code class="font-mono">npm run dev</code>.</li>
+                </ol>
+              </div>
+              <div class="p-3 bg-amber-50 border border-amber-200 rounded-xl text-amber-950"><strong>Post-Response en la 01:</strong> guarda <code class="font-mono">registerMessage</code> para que las peticiones 02 y 03 comprueben que el texto de la 202 es idéntico carácter por carácter.</div>
+            </div>
+            <div class="lg:col-span-7 space-y-2 min-w-0">
+              <div class="flex items-center gap-2">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold"><i data-lucide="file-code" class="w-3.5 h-3.5" aria-hidden="true"></i>server/bruno-correo/01 - Registro Envía Correo...bru</span>
+                <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">EJEMPLO REAL</span>
+              </div>
+              <div class="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] overflow-x-auto max-h-[340px] overflow-y-auto"><pre><code class="language-bash">{{BODY:bruno-correo/01 - Registro Envía Correo de Verificación (202 Accepted).bru}}</code></pre></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 30: LOS 4 CASOS DE BRUNO -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: PRUEBAS DE INTEGRACIÓN" data-title="Colección Bruno: los 4 Casos de Prueba">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-full text-xs font-bold"><i data-lucide="check-circle-2" class="w-3.5 h-3.5 text-emerald-700" aria-hidden="true"></i><span>Hito 6 · Run Collection → 4 Passed, 0 Failed (gasta solo 2 correos de cuota)</span></div>
+          <h2 class="text-2xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Qué envía y qué demuestra cada caso de Bruno</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+{{BRUNO:1-4}}
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 31: COMPROBAR EN 3 LUGARES -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: PRUEBAS DE INTEGRACIÓN" data-title="Verificación Triple: Consola, Panel Resend y PostgreSQL">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold"><i data-lucide="clipboard-check" class="w-3.5 h-3.5 text-blue-700" aria-hidden="true"></i><span>Hito 6 · Evidencia de extremo a extremo</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Verificación en 3 lugares tras correr Bruno</h2>
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs">
+            <article class="p-4 bg-white border border-slate-200 rounded-2xl space-y-2">
+              <span class="px-2 py-0.5 rounded-full bg-slate-900 text-emerald-300 font-mono font-bold">1 · Consola del servidor</span>
+              <p class="text-slate-600">Solo deben aparecer <strong>2 líneas</strong> <code class="font-mono">[mail]</code> (casos 01 y 03), nunca correos ni tokens:</p>
+              <div class="bg-slate-900 text-emerald-300 p-2.5 rounded-lg font-mono text-[10.5px] overflow-x-auto">[mail] verification enviado (id …)
+[mail] account-exists enviado (id …)</div>
+            </article>
+            <article class="p-4 bg-white border border-slate-200 rounded-2xl space-y-2">
+              <span class="px-2 py-0.5 rounded-full bg-blue-100 text-blue-900 font-mono font-bold">2 · Panel de Resend</span>
+              <p class="text-slate-600">Abra <code class="font-mono">resend.com/emails</code>: verá los 2 correos en estado <strong>Delivered</strong>, con sus etiquetas <code class="font-mono">category: verification</code> y <code class="font-mono">account-exists</code>, y el HTML renderizado.</p>
+            </article>
+            <article class="p-4 bg-white border border-slate-200 rounded-2xl space-y-2">
+              <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-900 font-mono font-bold">3 · PostgreSQL (psql)</span>
+              <p class="text-slate-600">Compruebe las 2 filas <code class="font-mono">*.s12@resend.dev</code>: <code class="font-mono">laura</code> pendiente con 1 token; <code class="font-mono">verificada</code> intacta y con 0 tokens.</p>
+            </article>
+          </div>
+          <div class="p-3.5 bg-slate-900 text-slate-200 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto">
+            <pre><code class="language-bash">psql -U postgres -d adso_auth_db -x -c "SELECT u.email, u.is_verified, (SELECT COUNT(*) FROM verification_tokens t WHERE t.user_id = u.id) AS tokens FROM users u WHERE u.email LIKE '%.s12@resend.dev' ORDER BY u.email;"</code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 32: REPETIR LAS PRUEBAS -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: PRUEBAS DE INTEGRACIÓN" data-title="Repetir la Colección: Semilla Transaccional y Reinicio">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-amber-50 text-amber-900 border border-amber-200 rounded-full text-xs font-bold"><i data-lucide="rotate-ccw" class="w-3.5 h-3.5 text-amber-700" aria-hidden="true"></i><span>Hito 6 · Reinicio reproducible (datos + memoria)</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Para repetir las pruebas: reinicie la base y el servidor</h2>
+          <div class="flex flex-wrap items-center gap-2 text-xs">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg bg-slate-900 text-emerald-300 font-mono font-bold max-w-full break-all"><i data-lucide="file-code" class="w-3.5 h-3.5" aria-hidden="true"></i>database/seeds/99_reset_pruebas_sesion_12.sql</span>
+            <span class="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-extrabold">CREAR</span>
+            <span class="text-slate-600 font-semibold">Desde la raíz del proyecto · envuelto en <code class="font-mono">BEGIN/COMMIT</code></span>
+          </div>
+          <div class="grid grid-cols-1 lg:grid-cols-12 gap-4">
+            <div class="lg:col-span-7 bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[410px] overflow-y-auto"><pre><code class="language-sql">{{BODY:database/seeds/99_reset_pruebas_sesion_12.sql}}</code></pre></div>
+            <div class="lg:col-span-5 space-y-2 text-xs">
+              <div class="p-3 bg-white border border-slate-200 rounded-xl"><strong class="text-[#00324D] block">1. Reinicio atómico en SQL</strong><span class="text-slate-600">Borra las cuentas <code class="font-mono">*.s12@resend.dev</code> y crea <code class="font-mono">delivered+verificada.s12@resend.dev</code> en una sola transacción.</span></div>
+              <div class="p-3 bg-rose-50 border border-rose-200 rounded-xl text-rose-950"><strong class="block">2. Reiniciar el servidor</strong>El limitador por IP y el cooldown de 15 min (<code class="font-mono">accountExistsNotices</code>) viven en memoria: sin reiniciar, el caso 03 no volverá a emitir el aviso.</div>
+              <div class="p-3.5 bg-emerald-50 border border-emerald-200 rounded-xl space-y-1.5">
+                <strong class="text-emerald-900 flex items-center gap-1.5"><i data-lucide="check-circle-2" class="w-4 h-4" aria-hidden="true"></i> Ejecute · carpeta raíz</strong>
+                <pre><code class="language-bash">psql -U postgres -d adso_auth_db -f database/seeds/99_reset_pruebas_sesion_12.sql</code></pre>
+                <p class="text-emerald-950">Esperado: 1 fila (<code class="font-mono">is_verified = t</code>, <code class="font-mono">tokens = 0</code>).</p>
+              </div>
+              <div class="p-3 bg-purple-50 border border-purple-200 rounded-xl text-purple-950"><strong>Commit Hito 6 · carpeta raíz:</strong> <code class="font-mono text-[11px]">git add server/bruno-correo database/seeds/99_reset_pruebas_sesion_12.sql ; git commit -m "test(api): coleccion bruno de correo y reinicio de pruebas" ; git push</code></div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 33: COMANDOS -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 2: MONTAJE EN AULA & GIT" data-title="Montaje Guiado: Comandos y 6 Commits">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold"><i data-lucide="terminal" class="w-3.5 h-3.5 text-blue-700" aria-hidden="true"></i><span>Bloque 2 · PowerShell en el repositorio personal</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Montaje Guiado: comandos de los 6 hitos</h2>
+          <div class="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto space-y-0.5">
+            <div class="text-slate-400"># Terminal 2 · carpeta server · Hito 1 · SDK, config y primer correo</div>
+            <div class="text-emerald-300">npm install resend@^6.41.0 ; New-Item -ItemType Directory -Force scripts ; npm run mail:test</div>
+            <div class="text-purple-300">git add package.json package-lock.json .env.example src/config/environment.js scripts/send-test-email.js ; git commit -m "feat(mail): configuracion de resend y script de primer correo"</div>
+            <div class="text-slate-400 pt-2"># Hito 2 · Plantillas HTML y vista previa</div>
+            <div class="text-emerald-300">npm run mail:preview</div>
+            <div class="text-purple-300">git add src/utils/emailTemplates.js scripts/preview-emails.js ; git commit -m "feat(mail): plantillas html responsivas y vista previa local"</div>
+            <div class="text-slate-400 pt-2"># Hito 3 · Servicio de correo</div>
+            <div class="text-purple-300">git add src/services/emailService.js ; git commit -m "feat(mail): servicio resend con idempotencia, timeout y reintento"</div>
+            <div class="text-slate-400 pt-2"># Hito 4 · Enfriamiento y repositorio</div>
+            <div class="text-purple-300">git add src/utils/cooldown.js src/repositories/UserRepository.js ; git commit -m "feat(users): enfriamiento por destinatario y registerPendingUser"</div>
+            <div class="text-slate-400 pt-2"># Hito 5 · Envío en segundo plano</div>
+            <div class="text-purple-300">git add src/services/authService.js ; git commit -m "feat(auth): envio de verificacion y aviso en segundo plano"</div>
+            <div class="text-slate-400 pt-2"># Hito 6 · Pruebas · carpeta raíz del proyecto</div>
+            <div class="text-emerald-300">psql -U postgres -d adso_auth_db -f database/seeds/99_reset_pruebas_sesion_12.sql</div>
+            <div class="text-purple-300">git add server/bruno-correo database/seeds/99_reset_pruebas_sesion_12.sql ; git commit -m "test(api): coleccion bruno de correo y reinicio de pruebas" ; git push</div>
+          </div>
+          <p class="text-xs text-slate-600">Compruebe con <code class="font-mono">git status</code> que <code class="font-mono">server/.env</code> <strong>nunca</strong> aparece en el área de preparación.</p>
+        </div>
+      </section>
+
+      <!-- SLIDE 34: VISOR -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="CÓDIGO DE REFERENCIA" data-title="Visor de Archivos de la Sesión">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2">
+            <div class="inline-flex items-center space-x-2 px-3 py-1 bg-blue-50 text-blue-900 border border-blue-200 rounded-full text-xs font-bold"><i data-lucide="code-2" class="w-3.5 h-3.5 text-blue-700" aria-hidden="true"></i><span>Los 11 archivos reales de la Sesión 12</span></div>
+            <button type="button" onclick="window.copyActiveCodeTab()" class="px-3 py-2 min-h-[44px] bg-[#39A900] hover:bg-[#2D8200] text-white rounded-lg text-xs font-bold transition-colors flex items-center space-x-1.5 shadow-2xs self-start sm:self-auto cursor-pointer">
+              <i data-lucide="copy" class="w-3.5 h-3.5" id="icon-copy-tab" aria-hidden="true"></i><span id="text-copy-tab">Copiar Archivo Activo</span>
+            </button>
+          </div>
+          <h2 class="text-xl sm:text-3xl font-extrabold text-slate-900 tracking-tight">Visor de Archivos de la Sesión 12</h2>
+          <div id="code-tabs" class="flex items-center gap-1 border-b border-slate-200 pb-2 text-xs font-mono overflow-x-auto"></div>
+          <div class="bg-slate-900 text-slate-200 p-4 rounded-xl font-mono text-[11px] sm:text-xs overflow-x-auto max-h-[380px] overflow-y-auto">
+            <pre><code id="active-code-box" class="language-javascript"></code></pre>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 35: BLOQUE 3 · RIESGOS Y DECISIONES -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 3: RIESGOS & ARQUITECTURA" data-title="Riesgos Reales y Decisiones para Producción y Sesión 13">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-rose-50 text-rose-900 border border-rose-200 rounded-full text-xs font-bold"><i data-lucide="shield-alert" class="w-3.5 h-3.5 text-rose-700" aria-hidden="true"></i><span>Bloque 3 · Mirada de ingeniería · Lo que falta para producción</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Riesgos conocidos: qué queda abierto y qué se endurece después</h2>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
+            <article class="p-4 bg-white border border-slate-200 rounded-2xl space-y-1.5">
+              <h3 class="font-extrabold text-rose-800">1. Riesgo abierto: pre-apropiación de la cuenta</h3>
+              <p class="text-slate-600 leading-relaxed">Quien se registra al final decide la contraseña de una cuenta sin verificar. Un atacante puede repetir el registro con el correo de otra persona cada 61 s; si la víctima abre el último correo, la cuenta queda verificada con la contraseña del atacante. La ventana de 60 s frena la inundación de correos, <strong>no</strong> este ataque. Es un riesgo <strong>abierto</strong> de esta sesión: cómo cerrarlo depende de cómo se verifique la cuenta, y eso se decide en la sesión siguiente. Opciones que se estudiarán, sin comprometer ninguna: ligar cada enlace a la contraseña elegida en esa solicitud, o pedirla al activar.</p>
+            </article>
+            <article class="p-4 bg-white border border-slate-200 rounded-2xl space-y-1.5">
+              <h3 class="font-extrabold text-amber-900">2. Escáneres de enlaces en correos</h3>
+              <p class="text-slate-600 leading-relaxed">Muchos antivirus corporativos hacen <code class="font-mono">GET</code> automático a los enlaces del correo para revisarlos. Un <code class="font-mono">GET</code> no debería activar la cuenta por sí solo: se tendrá en cuenta al diseñar la activación. Precaución general: si un proveedor reescribe los enlaces para medir clics, el token pasaría por su redirector; compruebe si su cuenta lo hace y desactívelo en los correos con tokens.</p>
+            </article>
+            <article class="p-4 bg-white border border-slate-200 rounded-2xl space-y-1.5">
+              <h3 class="font-extrabold text-[#00324D]">3. Segundo plano en memoria vs cola persistente</h3>
+              <p class="text-slate-600 leading-relaxed"><code class="font-mono">setImmediate</code> sirve para el proyecto local, pero si el proceso se apaga justo al enviar, ese correo se pierde. En producción se usa una tabla <em>outbox</em> o una cola persistente (Redis/BullMQ) y el enfriamiento vive en Redis compartido. Con el plan gratuito (100 correos/día) un atacante puede agotar la cuota enviando registros; el freno real (CAPTCHA y límites compartidos) se estudia en el blindaje de la Semana 7. Las cifras del plan gratuito son las vigentes al 2-dic-2026: compruébelas en su cuenta.</p>
+            </article>
+            <article class="p-4 bg-white border border-slate-200 rounded-2xl space-y-1.5">
+              <h3 class="font-extrabold text-emerald-800">4. Salud de la reputación del dominio</h3>
+              <p class="text-slate-600 leading-relaxed">La documentación de Resend (2-dic-2026) pide mantener la tasa de <strong>rebotes por debajo del 4 %</strong> y la de quejas de <strong>spam por debajo del 0,08 %</strong>. Validar correos antes de enviar y respetar enfriamientos protege la reputación de toda la plataforma.</p>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 36: RÚBRICA Y SUSTENTACIÓN -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="BLOQUE 3: EVIDENCIA & SUSTENTACIÓN" data-title="Rúbrica & Sustentación (Live Mod)">
+        <div class="max-w-5xl mx-auto w-full space-y-4">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-purple-50 text-purple-900 border border-purple-200 rounded-full text-xs font-bold"><i data-lucide="award" class="w-3.5 h-3.5 text-purple-700" aria-hidden="true"></i><span>Bloque 3 · 40 minutos · Sin IA generativa</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">Rúbrica de Sustentación Individual</h2>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-3 text-xs">
+            <div class="p-3 bg-white border border-slate-200 rounded-xl"><span class="text-2xl font-black text-emerald-700">25%</span><span class="block font-bold text-slate-900">Entregabilidad</span><span class="text-slate-600">SMTP vs API, SPF, DKIM, DMARC y dominio</span></div>
+            <div class="p-3 bg-white border border-slate-200 rounded-xl"><span class="text-2xl font-black text-[#00324D]">30%</span><span class="block font-bold text-slate-900">Servicio y plantillas</span><span class="text-slate-600">Resend, idempotencia, timeout, escape HTML</span></div>
+            <div class="p-3 bg-white border border-slate-200 rounded-xl"><span class="text-2xl font-black text-amber-700">20%</span><span class="block font-bold text-slate-900">Bruno y Resend</span><span class="text-slate-600">4 casos en verde, panel Delivered y psql</span></div>
+            <div class="p-3 bg-white border border-slate-200 rounded-xl"><span class="text-2xl font-black text-purple-700">25%</span><span class="block font-bold text-slate-900">Live Mod & Git</span><span class="text-slate-600">6 commits y prueba en caliente</span></div>
+          </div>
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4 text-xs">
+            <div class="p-4 bg-white border border-slate-200 rounded-2xl space-y-2">
+              <strong class="text-slate-900 block">3 preguntas de sustentación</strong>
+              <ol class="list-decimal list-inside space-y-1.5 text-slate-700">
+                <li>¿Por qué la llamada a Resend ocurre <strong>después</strong> del <code class="font-mono">COMMIT</code> y sin <code class="font-mono">await</code> dentro de <code class="font-mono">registerUser</code>?</li>
+                <li>¿Qué problema evita la clave de idempotencia y por qué falla si se genera dentro del bucle <code class="font-mono">for</code>?</li>
+                <li>¿Qué diferencia hay entre el resultado <code class="font-mono">REFRESHED</code> y <code class="font-mono">ALREADY_VERIFIED</code> en <code class="font-mono">UserRepository</code>?</li>
+              </ol>
+            </div>
+            <div class="p-4 bg-amber-50 border border-amber-200 rounded-2xl space-y-2">
+              <strong class="text-amber-900 block">Reto práctico (Live Mod en caliente)</strong>
+              <p class="text-amber-950">Cambie temporalmente <code class="font-mono">REISSUE_COOLDOWN_SECONDS</code> en <code class="font-mono">UserRepository.js</code> de <code class="font-mono">60</code> a <code class="font-mono">5</code>, reinicie el servidor, ejecute el caso 01 de Bruno, espere 6 segundos y ejecute el caso 02. Demuestre en consola y en <code class="font-mono">psql</code> que salió un nuevo correo y que el <code class="font-mono">token_hash</code> cambió (outcome <code class="font-mono">REFRESHED</code>). Luego vuelva a dejarlo en <code class="font-mono">60</code>.</p>
+              <p class="text-amber-900 text-[11px]">Bonus: ejecute <code class="font-mono">npm run mail:test -- bounced@resend.dev</code> y muestre el estado <strong>Bounced</strong> en el panel de Resend.</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 37 (38 tras inyectar Autoevaluación): CIERRE -->
+      <section class="slide-item hidden flex flex-col justify-center py-6" data-block-label="CIERRE & SIGUIENTE SESIÓN" data-title="Cierre & Puente a la Sesión 13">
+        <div class="max-w-5xl mx-auto w-full space-y-5">
+          <div class="inline-flex items-center space-x-2 px-3 py-1 bg-emerald-50 text-emerald-900 border border-emerald-200 rounded-full text-xs font-bold"><i data-lucide="check-circle" class="w-3.5 h-3.5 text-emerald-700" aria-hidden="true"></i><span>Cierre de la Sesión 12</span></div>
+          <h2 class="text-2xl sm:text-4xl font-extrabold text-slate-900 tracking-tight">El enlace de verificación ya viaja de forma segura</h2>
+          <div class="grid grid-cols-1 md:grid-cols-4 gap-3 text-xs">
+            <div class="p-4 bg-white border border-slate-200 rounded-xl"><span class="font-bold text-slate-900 block">Entregabilidad</span><p class="text-slate-600">API HTTPS, reputación de IP, SPF, DKIM y DMARC.</p></div>
+            <div class="p-4 bg-white border border-slate-200 rounded-xl"><span class="font-bold text-slate-900 block">Plantillas</span><p class="text-slate-600">HTML con tablas + texto plano + escape y URL http(s).</p></div>
+            <div class="p-4 bg-white border border-slate-200 rounded-xl"><span class="font-bold text-slate-900 block">Resiliencia</span><p class="text-slate-600">Timeout, reintento selectivo e idempotencia.</p></div>
+            <div class="p-4 bg-white border border-slate-200 rounded-xl"><span class="font-bold text-slate-900 block">Anti-abuso</span><p class="text-slate-600">Correo fuera de la transacción y enfriamiento por destinatario.</p></div>
+          </div>
+          <div class="p-4 bg-blue-50 border border-blue-200 rounded-xl flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div class="space-y-0.5">
+              <h3 class="text-xs font-bold text-blue-950">Próxima lección: Sesión 13 · Verificación y Activación de Cuenta</h3>
+              <p class="text-[11px] text-blue-900">Hoy el correo ya lleva <code class="font-mono">/verify-email?token=...</code>. En la Sesión 13 se aborda la activación: qué se comprueba del token (hash y caducidad de 24 h), cómo se activa la cuenta sin que un enlace se pueda reutilizar (<em>Replay Attacks</em>) y qué hacer con el riesgo de pre-apropiación de la diapositiva anterior.</p>
+            </div>
+            <a href="../../index.html" class="px-4 py-2 min-h-[44px] bg-[#00324D] hover:bg-[#00263A] text-white rounded-lg text-xs font-bold transition-colors flex items-center gap-1.5 shadow-2xs shrink-0"><i data-lucide="home" class="w-3.5 h-3.5" aria-hidden="true"></i><span>Portal Central</span></a>
+          </div>
+        </div>
+      </section>

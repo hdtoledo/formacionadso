@@ -9,6 +9,7 @@ import zlib from 'node:zlib';
 
 const W2 = 'semana-02-arquitectura-persistencia';
 const W3_S11 = 'semana-03-seguridad-autenticacion/dia-11-bcrypt-registro-seguro';
+const W3_S12 = 'semana-03-seguridad-autenticacion/dia-12-resend-correo-transaccional';
 const S06_SQL = 'referencia-docente/semana-02/dia-06-postgresql-usuarios.sql';
 
 // ----------------------------------------------------------------------------- ZIP mínimo
@@ -189,6 +190,27 @@ const SESSIONS = [
       'npm run dev',
       'Bruno → Open Collection → server/bruno-registro → Run Collection',
       'Para repetir: psql -U postgres -d adso_auth_db -f ../database/seeds/99_reset_pruebas_sesion_11.sql ; reinicie el servidor'
+    ]
+  },
+  {
+    id: 's12', num: '12', week: 3, dir: W3_S12,
+    title: 'Correo transaccional con Resend',
+    summary: 'emailService.js con el SDK de Resend (reintento solo sin respuesta o 5xx e idempotencia), plantillas HTML responsivas, registerPendingUser con cinco resultados, correo en segundo plano, cooldown por destinatario y colección Bruno de 4 casos.',
+    icon: 'mail',
+    files: () => [
+      ...fromDir(`${W3_S12}/recursos/server`, 'server'),
+      ['database/seeds/99_reset_pruebas_sesion_12.sql', () => read(`${W3_S12}/recursos/database/seeds/99_reset_pruebas_sesion_12.sql`)],
+      ['docs/sesion-12-INSTRUCCIONES.md', () => read(`${W3_S12}/recursos/INSTRUCCIONES.md`)]
+    ],
+    steps: [
+      'cd server',
+      'npm install   # incluye resend',
+      'Copie RESEND_API_KEY y MAIL_FROM desde .env.example a su .env (la API key la crea usted en resend.com → API Keys)',
+      'npm run mail:test   # primer correo a delivered@resend.dev',
+      'npm run mail:preview   # plantillas en el navegador, sin enviar nada',
+      'psql -U postgres -d adso_auth_db -f ../database/seeds/99_reset_pruebas_sesion_12.sql ; reinicie el servidor',
+      'npm run dev',
+      'Bruno → Open Collection → server/bruno-correo → Run Collection'
     ]
   }
 ];

@@ -1,0 +1,36 @@
+meta {
+  name: 03 - Cuenta Ya Verificada Recibe Aviso (202 Accepted)
+  type: http
+  seq: 3
+}
+
+post {
+  url: {{baseUrl}}/api/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "delivered+verificada.s12@resend.dev",
+    "password": "IntentoDeTercero2026"
+  }
+}
+
+tests {
+  test("Cuenta Ya Verificada Recibe Aviso (202 Accepted)", function () {
+    expect(res.status).to.equal(202);
+    expect(res.body.message).to.equal(bru.getVar("registerMessage"));
+  });
+}
+
+docs {
+  Envía: un intento de registro con el correo de una cuenta que ya está verificada (la crea 99_reset_pruebas_sesion_12.sql).
+  Debe responder: la misma 202 de siempre; desde fuera no se nota la diferencia.
+  En la consola: "[mail] account-exists enviado (id …)": el aviso "usted ya tiene una cuenta", sin token. En psql: la contraseña de la cuenta NO cambió y no hay tokens.
+  Si repite la petición, no sale un segundo aviso: hay un límite de uno cada 15 minutos por correo.
+}

@@ -88,6 +88,32 @@ const LESSONS = {
       ['reset', '99_reset_pruebas_sesion_11.sql', 'database/seeds/99_reset_pruebas_sesion_11.sql', 'sql']
     ]
   },
+  s12: {
+    dir: 'semana-03-seguridad-autenticacion/dia-12-resend-correo-transaccional',
+    template: 's12-slides.template.html',
+    extraScript: 'mail-labs.js',
+    meta: {
+      lesson: 's12', week: 3, session: '12',
+      title: 'Correo Transaccional con Resend', short: 'Correo con Resend',
+      pageTitle: 'Sesión 12 | Correo Transaccional con Resend | SENA ADSO',
+      description: 'Sesión 12: qué es el correo transaccional y cómo se compara Resend con otros proveedores; SMTP, SPF, DKIM y DMARC desde cero, SDK de Resend en Node.js, plantillas HTML responsivas, idempotencia y envío en segundo plano. SENA CADPH Garzón.',
+      extraHead: PRISM_SQL
+    },
+    defaultTab: 'svc',
+    tabs: [
+      ['first', 'send-test-email.js', 'scripts/send-test-email.js', 'javascript'],
+      ['tpl', 'emailTemplates.js', 'src/utils/emailTemplates.js', 'javascript'],
+      ['preview', 'preview-emails.js', 'scripts/preview-emails.js', 'javascript'],
+      ['svc', 'emailService.js', 'src/services/emailService.js', 'javascript'],
+      ['cool', 'cooldown.js', 'src/utils/cooldown.js', 'javascript'],
+      ['repo', 'UserRepository.js', 'src/repositories/UserRepository.js', 'javascript'],
+      ['auth', 'authService.js', 'src/services/authService.js', 'javascript'],
+      ['env', 'environment.js', 'src/config/environment.js', 'javascript'],
+      ['pkg', 'package.json', 'package.json', 'javascript'],
+      ['envex', '.env.example', '.env.example', 'bash'],
+      ['reset', '99_reset_pruebas_sesion_12.sql', 'database/seeds/99_reset_pruebas_sesion_12.sql', 'sql']
+    ]
+  },
   extra2: {
     dir: `${ROOT}/dia-extra-git-github-flujo-equipos`,
     template: 'git-slides.template.html',

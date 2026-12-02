@@ -210,6 +210,38 @@ export const COLLECTIONS = {
         respond: '{ "success": false, "statusCode": 400,\n  "code": "VALIDATION_ERROR",\n  "fieldErrors": { "password": "Debe ser un texto." } }',
         why: 'Primero se exige <strong>texto</strong>: un objeto con operadores nunca llega a bcrypt ni a la base de datos.' }
     ]
+  },
+
+  s12: {
+    folder: 'server/bruno-correo',
+    name: 'ADSO Backend - Sesión 12 Correo con Resend',
+    cases: [
+      { file: 'Registro Envía Correo de Verificación (202 Accepted)', title: 'Registro que envía el correo', status: 202, method: 'post', url: '/api/auth/register',
+        body: { email: 'delivered+laura.s12@resend.dev', password: 'Clave2026segura' },
+        post: 'if (res.status === 202) bru.setVar("registerMessage", res.body.message);',
+        tests: ['expect(res.status).to.equal(202);', 'expect(res.body.success).to.equal(true);', 'expect(res.body).to.not.have.property("data");', 'expect(res.body.message).to.contain("Si el correo puede registrarse");'],
+        docs: ['Envía: un registro válido con una dirección de PRUEBA de Resend (delivered+laura.s12@resend.dev: simula una entrega correcta, no llega a ninguna persona).', 'Debe responder: la 202 genérica de la Sesión 11, sin token ni datos del usuario.', 'En la consola del servidor: "[mail] verification enviado (id …)". En resend.com/emails: un correo "Delivered" con la etiqueta category: verification.', 'En psql: 1 usuario con is_verified = false y 1 fila en verification_tokens. El token original solo existe dentro del correo.'],
+        respond: '{ "success": true,\n  "message": "Si el correo puede registrarse, recibirá un enlace de verificación. Revise su bandeja de entrada." }',
+        why: 'La respuesta no cambió desde la Sesión 11: el correo sale <strong>en segundo plano</strong>. La prueba está en la consola y en el panel de Resend, no en la respuesta.' },
+      { file: 'Mismo Correo Dentro de la Ventana (202 Accepted)', title: 'Mismo correo dentro de la ventana', status: 202, method: 'post', url: '/api/auth/register',
+        body: { email: 'delivered+laura.s12@resend.dev', password: 'OtraClave2026' },
+        tests: ['expect(res.status).to.equal(202);', 'expect(res.body.message).to.equal(bru.getVar("registerMessage"));'],
+        docs: ['Envía: el mismo correo de la 01 con otra contraseña, antes de que pasen 60 segundos.', 'Debe responder: exactamente la misma 202 de la 01.', 'En la consola: NO aparece un segundo "[mail] …". En psql: sigue 1 solo token, el mismo de la 01, y la contraseña no cambió.', 'Demuestra: el límite por destinatario. Sin él, alguien podría llenar de correos la bandeja de otra persona cambiando de IP.'],
+        respond: '{ "success": true,\n  "message": "…el mismo mensaje de la 01…" }',
+        why: 'Misma respuesta y <strong>ningún correo nuevo</strong>: la cuenta está en su ventana de 60 s (<code class="font-mono">COOLDOWN</code>).' },
+      { file: 'Cuenta Ya Verificada Recibe Aviso (202 Accepted)', title: 'Cuenta ya verificada', status: 202, method: 'post', url: '/api/auth/register',
+        body: { email: 'delivered+verificada.s12@resend.dev', password: 'IntentoDeTercero2026' },
+        tests: ['expect(res.status).to.equal(202);', 'expect(res.body.message).to.equal(bru.getVar("registerMessage"));'],
+        docs: ['Envía: un intento de registro con el correo de una cuenta que ya está verificada (la crea 99_reset_pruebas_sesion_12.sql).', 'Debe responder: la misma 202 de siempre; desde fuera no se nota la diferencia.', 'En la consola: "[mail] account-exists enviado (id …)": el aviso "usted ya tiene una cuenta", sin token. En psql: la contraseña de la cuenta NO cambió y no hay tokens.', 'Si repite la petición, no sale un segundo aviso: hay un límite de uno cada 15 minutos por correo.'],
+        respond: '{ "success": true,\n  "message": "…el mismo mensaje de la 01…" }',
+        why: 'El dueño de la cuenta se entera del intento <strong>por su correo</strong>, no por la respuesta de la API. Una cuenta verificada nunca se modifica desde el registro.' },
+      { file: 'Datos Inválidos No Envían Correo (400 Bad Request)', title: 'Datos inválidos', status: 400, method: 'post', url: '/api/auth/register',
+        body: { email: 'sin-arroba', password: 'Clave2026segura' },
+        tests: ['expect(res.status).to.equal(400);', 'expect(res.body.code).to.equal("VALIDATION_ERROR");', 'expect(res.body.fieldErrors).to.have.property("email");'],
+        docs: ['Envía: un correo sin @.', 'Debe responder: 400 VALIDATION_ERROR con fieldErrors.email.', 'En la consola y en el panel de Resend: no aparece ningún correo.', 'Demuestra: la validación ocurre antes de bcrypt, de la base de datos y de Resend; una petición inválida no gasta cuota de envío.'],
+        respond: '{ "success": false, "statusCode": 400,\n  "code": "VALIDATION_ERROR",\n  "fieldErrors": { "email": "Debe ser un correo válido…" } }',
+        why: 'La cuota del plan gratuito de Resend es limitada (100 correos al día al 2-dic-2026; compruébela en su cuenta): lo inválido se descarta antes de gastarla.' }
+    ]
   }
 };
 

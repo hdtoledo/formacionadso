@@ -216,5 +216,45 @@ window.ADSO_DOWNLOADS = [
       "bytes": 94244,
       "files": 76
     }
+  },
+  {
+    "id": "s12",
+    "num": "12",
+    "week": 3,
+    "title": "Correo transaccional con Resend",
+    "summary": "emailService.js con el SDK de Resend (reintento solo sin respuesta o 5xx e idempotencia), plantillas HTML responsivas, registerPendingUser con cinco resultados, correo en segundo plano, cooldown por destinatario y colección Bruno de 4 casos.",
+    "icon": "mail",
+    "lesson": "semana-03-seguridad-autenticacion/dia-12-resend-correo-transaccional/index.html",
+    "added": [
+      "server/bruno-correo/01 - Registro Envía Correo de Verificación (202 Accepted).bru",
+      "server/bruno-correo/02 - Mismo Correo Dentro de la Ventana (202 Accepted).bru",
+      "server/bruno-correo/03 - Cuenta Ya Verificada Recibe Aviso (202 Accepted).bru",
+      "server/bruno-correo/04 - Datos Inválidos No Envían Correo (400 Bad Request).bru",
+      "server/bruno-correo/bruno.json",
+      "server/bruno-correo/environments/Local.bru",
+      "server/scripts/preview-emails.js",
+      "server/scripts/send-test-email.js",
+      "server/src/services/emailService.js",
+      "server/src/utils/cooldown.js",
+      "server/src/utils/emailTemplates.js",
+      "database/seeds/99_reset_pruebas_sesion_12.sql"
+    ],
+    "changed": [
+      "server/.env.example",
+      "server/package.json",
+      "server/src/config/environment.js",
+      "server/src/repositories/UserRepository.js",
+      "server/src/services/authService.js"
+    ],
+    "session": {
+      "href": "semana-03-seguridad-autenticacion/dia-12-resend-correo-transaccional/codigo-sesion-12.zip",
+      "bytes": 30042,
+      "files": 18
+    },
+    "project": {
+      "href": "semana-03-seguridad-autenticacion/dia-12-resend-correo-transaccional/proyecto-hasta-sesion-12.zip",
+      "bytes": 116976,
+      "files": 89
+    }
   }
 ];

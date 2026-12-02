@@ -62,6 +62,9 @@
     { id: 's11', week: 3, num: '11', title: 'bcrypt & Registro Seguro', slides: 34, icon: 'lock-keyhole',
       href: 'semana-03-seguridad-autenticacion/dia-11-bcrypt-registro-seguro/index.html',
       resource: { label: 'Guía S11', href: 'semana-03-seguridad-autenticacion/dia-11-bcrypt-registro-seguro/recursos/INSTRUCCIONES.md' } },
+    { id: 's12', week: 3, num: '12', title: 'Correo Transaccional con Resend', slides: 38, icon: 'mail',
+      href: 'semana-03-seguridad-autenticacion/dia-12-resend-correo-transaccional/index.html',
+      resource: { label: 'Guía S12', href: 'semana-03-seguridad-autenticacion/dia-12-resend-correo-transaccional/recursos/INSTRUCCIONES.md' } },
     { id: 'extra2', week: 2, num: 'EX2', title: 'Git & GitHub en Equipos Reales', slides: 25, icon: 'git-branch', extra: true,
       href: 'semana-02-arquitectura-persistencia/dia-extra-git-github-flujo-equipos/index.html',
       resource: { label: 'Guía Git', href: 'semana-02-arquitectura-persistencia/dia-extra-git-github-flujo-equipos/recursos/INSTRUCCIONES.md' } }

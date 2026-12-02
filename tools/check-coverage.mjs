@@ -13,7 +13,24 @@ const S09 = `${W2}/dia-09-repositorio-usuarios-sqli/recursos/server`;
 const S10 = `${W2}/dia-10-mongoose-crud-contenidos/recursos/server`;
 const W3 = 'semana-03-seguridad-autenticacion/dia-11-bcrypt-registro-seguro';
 const S11 = `${W3}/recursos/server`;
+const W3_12 = 'semana-03-seguridad-autenticacion/dia-12-resend-correo-transaccional';
+const S12 = `${W3_12}/recursos/server`;
 const SETS = {
+  s12: {
+    page: `${W3_12}/index.html`,
+    files: [
+      ...['src/services/emailService.js', 'src/utils/emailTemplates.js', 'src/utils/cooldown.js',
+        'scripts/send-test-email.js', 'scripts/preview-emails.js',
+        'bruno-correo/01 - Registro Envía Correo de Verificación (202 Accepted).bru']
+        .map((f) => `${S12}/${f}`),
+      `${W3_12}/recursos/database/seeds/99_reset_pruebas_sesion_12.sql`,
+      { file: `${S12}/src/services/authService.js`, base: `${S11}/src/services/authService.js` },
+      { file: `${S12}/src/repositories/UserRepository.js`, base: `${S11}/src/repositories/UserRepository.js` },
+      { file: `${S12}/src/config/environment.js`, base: `${S11}/src/config/environment.js` },
+      { file: `${S12}/.env.example`, base: `${S11}/.env.example` },
+      { file: `${S12}/package.json`, base: `${S11}/package.json` }
+    ]
+  },
   s11: {
     page: `${W3}/index.html`,
     files: [

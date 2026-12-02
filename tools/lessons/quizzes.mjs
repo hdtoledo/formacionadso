@@ -133,6 +133,17 @@ export const QUIZZES = {
       options: ['La acepta: tiene menos de 72 caracteres', 'La corta en el byte 72 sin avisar', 'La rechaza con 400: ocupa 73 bytes en UTF-8 y bcrypt ignoraría en silencio lo que pase de 72', 'La guarda en texto plano'],
       answer: 2, why: 'bcrypt solo usa los primeros 72 bytes. Se mide con Buffer.byteLength y se rechaza, para no dejar al usuario con una contraseña distinta a la que cree tener.' }
   ],
+  s12: [
+    { q: '<code>POST /api/auth/register</code> responde 202 aunque Resend esté caído, y no espera a Resend para responder. ¿Por qué?',
+      options: ['Porque el correo es opcional y nunca importa si sale', 'Porque el correo sale en segundo plano: esperar a Resend haría la respuesta más lenta con unos resultados que con otros (delatando si el correo existe) y ataría la API a un tercero', 'Porque Resend siempre responde en menos de 1 ms', 'Porque el 202 significa que el correo ya llegó a la bandeja'],
+      answer: 1, why: 'La respuesta debe ser idéntica y durar lo mismo en todos los casos. Un fallo del proveedor se registra en la consola (sin datos personales) y no rompe el registro.' },
+    { q: '¿Por qué cada correo lógico lleva su propia clave de idempotencia, generada una sola vez fuera del bucle de reintentos?',
+      options: ['Para que Resend cobre menos por cada correo', 'Para cifrar el contenido del mensaje', 'Para que, si un reintento llega a Resend cuando el primer envío sí se hizo, Resend devuelva la misma respuesta en lugar de mandar el correo dos veces', 'Para saltarse el límite de 10 peticiones por segundo'],
+      answer: 2, why: 'La misma clave con el mismo contenido devuelve la respuesta original sin enviar de nuevo (válida 24 h). Si la clave se generara en cada intento, no evitaría ningún duplicado.' },
+    { q: '¿Por qué <code>registerPendingUser</code> termina su transacción antes de que se llame a Resend?',
+      options: ['Porque PostgreSQL no permite conexiones de red salientes durante una transacción', 'Para no mantener una conexión del pool y filas bloqueadas esperando a un tercero que puede tardar o fallar', 'Para poder deshacer con ROLLBACK un correo que ya se envió', 'Porque el COMMIT es lo que envía el correo automáticamente'],
+      answer: 1, why: 'Una llamada de red dentro de la transacción ocupa la conexión y los bloqueos todo el tiempo que tarde el tercero. Un correo enviado no se puede deshacer con ROLLBACK: por eso se envía después, con el resultado ya confirmado.' }
+  ],
   extra2: [
     { q: 'En un equipo de 3 personas con <code>main</code> y <code>develop</code> protegidas, terminaste tu tarea en <code>feat/auth-login</code>. ¿Hacia qué rama abres el Pull Request?',
       options: ['Directo hacia <code>main</code> para ahorrar pasos', 'Hacia <code>develop</code> (<code>base: develop ← compare: feat/auth-login</code>) y asignas a un compañero como revisor', 'Haces <code>git push --force origin develop</code>', 'Envías la carpeta comprimida al Tech Lead para que él la suba'],

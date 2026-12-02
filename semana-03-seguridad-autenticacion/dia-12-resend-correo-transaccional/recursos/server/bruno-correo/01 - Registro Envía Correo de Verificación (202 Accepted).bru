@@ -1,0 +1,42 @@
+meta {
+  name: 01 - Registro Envía Correo de Verificación (202 Accepted)
+  type: http
+  seq: 1
+}
+
+post {
+  url: {{baseUrl}}/api/auth/register
+  body: json
+  auth: none
+}
+
+headers {
+  Content-Type: application/json
+}
+
+body:json {
+  {
+    "email": "delivered+laura.s12@resend.dev",
+    "password": "Clave2026segura"
+  }
+}
+
+script:post-response {
+  if (res.status === 202) bru.setVar("registerMessage", res.body.message);
+}
+
+tests {
+  test("Registro Envía Correo de Verificación (202 Accepted)", function () {
+    expect(res.status).to.equal(202);
+    expect(res.body.success).to.equal(true);
+    expect(res.body).to.not.have.property("data");
+    expect(res.body.message).to.contain("Si el correo puede registrarse");
+  });
+}
+
+docs {
+  Envía: un registro válido con una dirección de PRUEBA de Resend (delivered+laura.s12@resend.dev: simula una entrega correcta, no llega a ninguna persona).
+  Debe responder: la 202 genérica de la Sesión 11, sin token ni datos del usuario.
+  En la consola del servidor: "[mail] verification enviado (id …)". En resend.com/emails: un correo "Delivered" con la etiqueta category: verification.
+  En psql: 1 usuario con is_verified = false y 1 fila en verification_tokens. El token original solo existe dentro del correo.
+}
